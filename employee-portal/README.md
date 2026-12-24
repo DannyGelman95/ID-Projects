@@ -39,3 +39,10 @@ everyone with access reads). Content is the `kb` section of the data file.
 
 ## Layout
 `index.html` (portal + WorkDesk) · `taskana/` · `hr/` · `kb/` · `shared/` · `workdesk/` · `icons/` · `vendor/` · `config.js`
+
+## Hosting on GitHub Pages
+`.github/workflows/pages.yml` publishes this folder on every push to `main`.
+One-time setup: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Pages for a *private* repository needs a paid GitHub plan (Pro, Team or Enterprise). The site address is
+`https://dannygelman95.github.io/ID-Projects/` — anyone with the address can load the page, but the data
+stays private: it is only readable with a token that has access to this repository.
