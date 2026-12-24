@@ -25,10 +25,15 @@ var EX_RULES = {
 
   FORMS: {
     "": "עוד לא נקבעה",
-    exempt: "עוסק פטור",
-    licensed: "עוסק מורשה",
+    sole: "עסק של אדם אחד",
     partnership: "שותפות",
     company: "חברה בע״מ"
+  },
+  /* the VAT status is a separate choice: a partnership may be either; a company is always licensed */
+  VATS: {
+    "": "עוד לא נקבע",
+    exempt: "עוסק פטור",
+    licensed: "עוסק מורשה"
   },
 
   DOCS: {
@@ -211,6 +216,8 @@ var EX_RULES = {
     ["רשות המסים: חוברת סכומים מתואמים לשנת 2026", "https://www.capitax.co.il/Attachments/15042026.pdf"],
     ["תקנות מס ערך מוסף", "https://www.btl.gov.il/Laws1/02_0022_100000.pdf"],
     ["תקנה 18 לתקנות מע״מ, הסבר של רואה חשבון", "https://www.bshcpa.co.il/%D7%AA%D7%A7%D7%A0%D7%94-18-%D7%A7%D7%99%D7%96%D7%95%D7%96-%D7%AA%D7%A9%D7%95%D7%9E%D7%95%D7%AA/"],
+    ["מי לא יכול להיות עוסק פטור (תקנה 13)", "https://www.greeninvoice.co.il/magazine/who-can-be-exempt-dealer/"],
+    ["שותפות עסקית: רישום ומיסוי 2026", "https://zcpa.co.il/Article/business-partnership-registration-tax-guide-2026"],
     ["הוצאות נסיעה לחו״ל 2026", "https://bernsteincpa.co.il/articles/travel-expenses-abroad-2026.html"],
     ["מספר הקצאה: ספים ומועדים", "https://zcpa.co.il/Article/maam-18-achuz-2026"],
     ["רשימת הוצאות מוכרות 2026", "https://hpcpa.co.il/guides/hotzaot-mukarot/"],

@@ -38,14 +38,14 @@ document.documentElement.lang = "he"; document.documentElement.dir = "rtl";
   /* ---------- 1. the expenses ---------- */
   function drawList() {
     var S = DB.settings, y = view.year, P = C.report(DB.entries, S, y + "-01-01", y + "-12-31"), T = P.T, h = "";
-    if (!S.form) h += '<div class="notice"><div><b>כדאי להתחיל בהגדרות</b><p>צורת ההתאגדות קובעת אם אפשר לקזז מע״מ. עד שתיבחר, החישוב הוא לפי עוסק מורשה.</p></div><button class="b ghost" data-go="settings">להגדרות העסק</button></div>';
+    if (!S.vat && S.form !== "company") h += '<div class="notice"><div><b>כדאי להתחיל בהגדרות</b><p>המעמד במע״מ קובע אם אפשר לקזז מע״מ. עד שייבחר, החישוב הוא לפי עוסק מורשה.</p></div><button class="b ghost" data-go="settings">להגדרות העסק</button></div>';
     h += '<div class="head"><h1>הוצאות</h1><label class="inline">שנת מס <select id="year">' + opts(years().map(function (v) { return [v, v]; }), y) + '</select></label><button class="b" data-new>' + ICO.plus + "הוצאה חדשה</button></div>";
     if (!DB.entries.length) {
       main.innerHTML = h + '<div class="empty"><h2>עוד לא נרשמו הוצאות</h2><p>רושמים הוצאה, בוחרים סוג, ומקבלים מיד כמה ממנה מוכר למס וכמה מע״מ אפשר לקזז. אפשר לצלם את החשבונית ישר מהטלפון.</p><p>גם הוצאות ששילמתם מהכיס לפני פתיחת העסק כדאי לרשום כבר עכשיו.</p><button class="b" data-new>' + ICO.plus + 'רישום ההוצאה הראשונה</button> <button class="b ghost" data-go="rules">מה מוכר ומה לא</button></div>';
       return;
     }
     h += '<dl class="sum"><div class="lead"><dt>מוכר למס הכנסה</dt><dd>' + nis(T.total) + "</dd><small>מתוך " + nis(T.gross) + " ששולמו" + (T.dep ? ", כולל פחת של " + nis(T.dep) : "") + "</small></div>" +
-      "<div><dt>מע״מ לקיזוז</dt><dd>" + nis(T.vatDed) + "</dd><small>" + (S.form === "exempt" ? "עוסק פטור לא מקזז מע״מ" : "מתוך " + nis(T.vat) + " ששולמו") + "</small></div>" +
+      "<div><dt>מע״מ לקיזוז</dt><dd>" + nis(T.vatDed) + "</dd><small>" + (C.exempt(S) ? "עוסק פטור לא מקזז מע״מ" : "מתוך " + nis(T.vat) + " ששולמו") + "</small></div>" +
       '<div class="' + (T.missing ? "warn" : "") + '"><dt>דורש השלמה</dt><dd class="num">' + T.missing + "</dd><small>" + (T.pending ? nis(T.pending) + " יתווספו אחרי ההשלמה" : T.missing ? "חסרים פרטים" : "הכול מלא") + "</small></div></dl>";
     h += '<div class="filters"><input type="search" id="q" placeholder="חיפוש ספק, סוג או הערה" aria-label="חיפוש" value="' + esc(view.q) + '"><select id="only" aria-label="סינון">' +
       opts([["", "כל ההוצאות"], ["need", "דורש השלמה"], ["nofile", "בלי צילום מסמך"]].concat(R.CATS.filter(function (c) { return DB.entries.some(function (e) { return e.cat === c.id; }); }).map(function (c) { return [c.id, c.name]; })), view.only) + '</select></div><div id="rows"></div>';
@@ -111,7 +111,7 @@ document.documentElement.lang = "he"; document.documentElement.dir = "rtl";
       (rep.kind === "two" || rep.kind === "month" ? '<label>' + (rep.kind === "two" ? "חודשיים" : "חודש") + '<select id="rpart">' + opts(parts, rep.part) + "</select></label>" : "") +
       '<span class="acts"><button class="b" id="print"' + (P.rows.length || P.assets.length ? "" : " disabled") + '>הדפסה או שמירה כ־PDF</button><button class="b ghost" id="csv"' + (P.rows.length || P.assets.length ? "" : " disabled") + ">הורדה לאקסל</button></span></div>";
     if (!P.rows.length && !P.assets.length) { main.innerHTML = h + '<p class="none">אין הוצאות בתקופה הזו.</p>'; return; }
-    h += '<article class="paper"><header><div><h2>דו״ח הוצאות מוכרות</h2><p>' + esc(rg[2]) + '</p></div><div class="biz"><b>' + esc(S.name || "I&D Projects") + "</b><span>" + esc(R.FORMS[S.form || ""] === R.FORMS[""] ? "צורת התאגדות עוד לא נקבעה" : R.FORMS[S.form]) + (S.taxId ? " · " + esc(S.taxId) : "") + "</span><span>הופק ב־" + dmy(today) + "</span></div></header>";
+    h += '<article class="paper"><header><div><h2>דו״ח הוצאות מוכרות</h2><p>' + esc(rg[2]) + '</p></div><div class="biz"><b>' + esc(S.name || "I&D Projects") + "</b><span>" + esc(bizType(S)) + (S.taxId ? " · " + esc(S.taxId) : "") + "</span><span>הופק ב־" + dmy(today) + "</span></div></header>";
     if (T.missing) h += '<p class="paperwarn">' + (T.missing === 1 ? "בהוצאה אחת חסרים פרטים" : "ב־" + T.missing + " הוצאות חסרים פרטים") + (T.pending ? ". סכום של " + nisT(T.pending) + " לא נכלל בסכום המוכר עד להשלמה" : "") + ".</p>";
     h += '<table class="tot"><tbody><tr><th>סך ההוצאות בתקופה, כולל מע״מ</th><td>' + nis(T.gross, 1) + "</td></tr><tr><th>מע״מ ששולם לפי חשבוניות מס</th><td>" + nis(T.vat, 1) + "</td></tr><tr><th>מע״מ לקיזוז</th><td>" + nis(T.vatDed, 1) + "</td></tr><tr><th>הוצאות שוטפות מוכרות</th><td>" + nis(T.rec, 1) + "</td></tr><tr><th>פחת על ציוד</th><td>" + nis(T.dep, 1) + '</td></tr><tr class="big"><th>סך הכול מוכר למס הכנסה</th><td>' + nis(T.total, 1) + "</td></tr></tbody></table>";
     h += '<h3>לפי סוג הוצאה</h3><div class="scroll"><table><thead><tr><th>סוג</th><th>מסמכים</th><th>סכום כולל מע״מ</th><th>מע״מ לקיזוז</th><th>מוכר למס הכנסה</th></tr></thead><tbody>' + P.cats.map(function (g) { return "<tr><td>" + esc(g.c.name) + (g.c.src === "check" ? " *" : "") + '</td><td class="num">' + g.n + "</td><td>" + nis(g.gross, 1) + "</td><td>" + nis(g.vatDed, 1) + "</td><td>" + nis(g.rec, 1) + "</td></tr>"; }).join("") + "</tbody></table></div>";
@@ -140,14 +140,20 @@ document.documentElement.lang = "he"; document.documentElement.dir = "rtl";
   /* ---------- 4. settings ---------- */
   var FORM_HELP = {
     "": "אפשר להתחיל לרשום גם בלי להחליט. כל החישובים יתעדכנו כשתבחרו.",
-    exempt: "לא מקזזים מע״מ, ולכן כל הסכום ששולם נחשב להוצאה. אם אתם במסלול ״עוסק זעיר״, מקבלים ניכוי אוטומטי של 30% מהמחזור במקום ההוצאות בפועל, והרישום כאן משמש רק להשוואה.",
-    licensed: "מקזזים מע״מ לפי חשבוניות מס, וההוצאה המוכרת היא הסכום שנשאר.",
-    partnership: "החישוב כמו בעוסק מורשה. הרווח מתחלק בין השותפים, וכסף שהם מושכים אינו הוצאה.",
-    company: "החישוב כמו בעוסק מורשה, אבל הבית, הרכב והטלפון שייכים למייסדים ולא לחברה. את ההוצאות האלה צריך להסדיר עם רואה חשבון."
+    sole: "העסק רשום על שם אדם אחד. כסף שהבעלים מושך לעצמו אינו הוצאה.",
+    partnership: "עסק אחד ששייך לשניכם. הרווח מתחלק בין השותפים, וכסף שהם מושכים אינו הוצאה. שותפות יכולה להיות עוסק מורשה, ולפי חלק מהמקורות גם עוסק פטור.",
+    company: "חברה היא תמיד עוסק מורשה. הבית, הרכב והטלפון שייכים למייסדים ולא לחברה, ולכן את ההוצאות האלה צריך להסדיר עם רואה חשבון."
   };
+  var VAT_HELP = {
+    "": "עד שתבחרו, החישוב הוא לפי עוסק מורשה.",
+    exempt: "לא מקזזים מע״מ, ולכן כל הסכום ששולם נחשב להוצאה. התקרה לשנת 2026 היא מחזור של 122,833 ₪. לא כל עיסוק יכול להיות עוסק פטור: ייעוץ ניהולי או ארגוני והדרכת קבוצות עלולים לחייב עוסק מורשה, ובשותפות זה תלוי גם במשרד המע״מ. לבדוק עם רואה חשבון לפני הרישום. מי שבמסלול ״עוסק זעיר״ מקבל ניכוי אוטומטי של 30% מהמחזור במקום ההוצאות בפועל, ואז הרישום כאן משמש להשוואה בלבד.",
+    licensed: "מקזזים מע״מ לפי חשבוניות מס, וההוצאה המוכרת היא הסכום שנשאר."
+  };
+  function bizType(S) { var v = S.form === "company" ? "" : R.VATS[S.vat || ""]; return [S.form ? R.FORMS[S.form] : "", S.vat ? v : ""].filter(Boolean).join(" · ") || "סוג העסק עוד לא נקבע"; }
   function drawSettings() {
     var S = DB.settings;
-    main.innerHTML = '<div class="head"><h1>הגדרות העסק</h1></div><form id="sform" class="form narrow"><label>צורת ההתאגדות<select name="form">' + opts(Object.keys(R.FORMS).map(function (k) { return [k, R.FORMS[k]]; }), S.form) + '</select><small id="fhelp">' + esc(FORM_HELP[S.form || ""]) + "</small></label>" +
+    main.innerHTML = '<div class="head"><h1>הגדרות העסק</h1></div><form id="sform" class="form narrow"><label>צורת העסק<select name="form">' + opts(Object.keys(R.FORMS).map(function (k) { return [k, R.FORMS[k]]; }), S.form) + '</select><small id="fhelp">' + esc(FORM_HELP[S.form || ""]) + "</small></label>" +
+      '<label id="vatbox"' + (S.form === "company" ? " hidden" : "") + '>מעמד במע״מ<select name="vat">' + opts(Object.keys(R.VATS).map(function (k) { return [k, R.VATS[k]]; }), S.vat) + '</select><small id="vhelp">' + esc(VAT_HELP[S.vat || ""]) + "</small></label>" +
       '<label>שם העסק בדו״ח<input name="name" maxlength="80" value="' + esc(S.name || "I&D Projects") + '"></label><label>מספר עוסק או ח״פ<input name="taxId" inputmode="numeric" maxlength="20" value="' + esc(S.taxId) + '"></label>' +
       '<label>תאריך פתיחת העסק<input type="date" name="opened" value="' + esc(S.opened) + '"><small>לפי אישור הפתיחה במע״מ. הוצאות מלפני התאריך הזה יסומנו לבדיקה, והמע״מ עליהן לא יקוזז אוטומטית.</small></label><button class="b">שמירה</button></form>' +
       '<section class="fineprint"><h2>איפה הנתונים נשמרים</h2><p>' + (EXStore.remote ? "ההוצאות וצילומי המסמכים נשמרים במאגר הפרטי <bdi style='white-space:nowrap'>ID-Projects-Data</bdi> ב־GitHub, יחד עם שאר נתוני הפורטל. העמוד הזה פתוח למייסדים, לתפעול ולכספים. מי שיש לו אסימון גישה למאגר יכול טכנית לקרוא את הקובץ עצמו." : "הנתונים נשמרים רק בדפדפן הזה.") + "</p><p>את ההרשאות משנים ב־WorkDesk, תחת Management ואז People.</p></section>";
@@ -301,7 +307,8 @@ document.documentElement.lang = "he"; document.documentElement.dir = "rtl";
     else if (id === "rkind") { rep.kind = t.value; var m = +today.slice(5, 7); rep.part = rep.kind === "two" ? Math.ceil(m / 2) : m; draw(); }
     else if (id === "ryear") { rep.year = +t.value; draw(); } else if (id === "rpart") { rep.part = +t.value; draw(); }
     else if (id === "rfrom" && t.value) { rep.from = t.value; draw(); } else if (id === "rto" && t.value) { rep.to = t.value; draw(); }
-    else if (t.name === "form" && t.closest("#sform")) $("fhelp").textContent = FORM_HELP[t.value];
+    else if (t.name === "form" && t.closest("#sform")) { $("fhelp").textContent = FORM_HELP[t.value]; $("vatbox").hidden = t.value === "company"; }
+    else if (t.name === "vat" && t.closest("#sform")) $("vhelp").textContent = VAT_HELP[t.value];
     else if (id === "ffile") { if (t.files[0]) { var form = F; $("fstate").textContent = "מכין את הקובץ…"; readFile(t.files[0]).then(function (f) { form.file = f; if (F === form) fileState(); }, function (x) { if (F === form) fileState(); toast(x.message, true); }); } }
     else if (t.closest("#eform") && (t.tagName === "SELECT" || t.type === "checkbox")) setField(t);
   });

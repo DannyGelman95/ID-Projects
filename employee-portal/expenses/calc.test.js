@@ -1,10 +1,12 @@
 "use strict";
 /* node employee-portal/expenses/calc.test.js */
-const assert = require("assert"), C = require("./calc.js"), S = { form: "licensed" };
+const assert = require("assert"), C = require("./calc.js"), S = { form: "sole", vat: "licensed" };
 let n = 0; const E = o => Object.assign({ id: "e" + ++n, date: "2026-07-01", cur: "ILS", doc: "taxrec" }, o);
 const one = (o, s) => { const e = E(o); return C.all([e], s || S)[e.id]; };
 let r = one({ cat: "saas", amount: 118 }); assert.deepEqual([r.vat, r.vatDed, r.base, r.rec], [18, 18, 100, 100]);
-r = one({ cat: "saas", amount: 118 }, { form: "exempt" }); assert.deepEqual([r.vatDed, r.rec], [0, 118]);
+r = one({ cat: "saas", amount: 118 }, { form: "partnership", vat: "exempt" }); assert.deepEqual([r.vatDed, r.rec], [0, 118]);
+r = one({ cat: "saas", amount: 118 }, { form: "partnership", vat: "licensed" }); assert.deepEqual([r.vatDed, r.rec], [18, 100]);
+r = one({ cat: "saas", amount: 118 }, { form: "company", vat: "exempt" }); assert.equal(r.vatDed, 18);
 r = one({ cat: "saas", amount: 118, doc: "receipt" }); assert.deepEqual([r.vat, r.rec], [0, 118]);
 r = one({ cat: "saas", amount: 118, doc: "none" }); assert.deepEqual([r.rec, r.pending, r.vatDed], [0, 118, 0]);
 r = one({ cat: "saas", amount: 118, refund: true }); assert.deepEqual([r.vatDed, r.rec], [-18, -100]);

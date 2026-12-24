@@ -25,6 +25,7 @@ var EXCalc = (function (R) {
   function needsAllocation(e) { var t = since(R.ALLOCATION, e.date || ""); return taxDoc(e) && !e.refund && t != null && grossOf(e) - vatOf(e) > t; }
   function share(e) { return e.biz === "" || e.biz == null ? null : Math.min(100, Math.max(0, num(e.biz))) / 100; }
   function usdOf(e) { return e.cur === "USD" ? num(e.rate) : num(e.usd); }
+  function exempt(S) { return S.vat === "exempt" && S.form !== "company"; }
   function key(s) { return String(s || "").trim().replace(/\s+/g, " ").toLowerCase(); }
 
   /* part of the VAT the category lets us deduct, before the document checks */
@@ -75,7 +76,7 @@ var EXCalc = (function (R) {
       var s = vatShare(c, o, e);
       if (e.fixVat !== "" && e.fixVat != null) { s = Math.min(100, Math.max(0, num(e.fixVat))) / 100; r.notes.push("קיזוז המע״מ נקבע ידנית"); }
       else if (early && r.vat && s) { s = 0; r.notes.push("חשבונית מלפני פתיחת העסק: המע״מ לא קוזז, לבדוק עם רואה החשבון"); }
-      if (S.form === "exempt") s = 0;
+      if (exempt(S)) s = 0;
       var held = 0; needAlloc = needsAllocation(e);
       if (needAlloc && s && !String(e.alloc || "").trim()) { held = r2(r.vat * s); s = 0; r.need.push("מספר הקצאה: בלעדיו אי אפשר לקזז את המע״מ"); }
       if (e.cur && e.cur !== "ILS" && !num(e.rate)) { r.need.push("שער המרה לשקלים"); r.blocked = true; }
@@ -176,6 +177,6 @@ var EXCalc = (function (R) {
     T.total = r2(T.rec + T.dep);
     return { rows: rows, assets: assets, cats: R.CATS.filter(function (c) { return cats[c.id]; }).map(function (c) { return cats[c.id]; }), paid: paid, T: T };
   }
-  return { cat: cat, all: all, report: report, option: option, vatOf: vatOf, grossOf: grossOf, vatRate: vatRate, needsAllocation: needsAllocation, limits: limits, taxDoc: taxDoc, depreciation: depreciation };
+  return { cat: cat, exempt: exempt, all: all, report: report, option: option, vatOf: vatOf, grossOf: grossOf, vatRate: vatRate, needsAllocation: needsAllocation, limits: limits, taxDoc: taxDoc, depreciation: depreciation };
 })(typeof EX_RULES !== "undefined" ? EX_RULES : require("./rules.js"));
 if (typeof module !== "undefined") module.exports = EXCalc;
