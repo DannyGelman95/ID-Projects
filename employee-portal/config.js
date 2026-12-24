@@ -15,7 +15,7 @@
 
    Everything is stored in ONE file: ID-Projects-Data.json (see shared/datafile.js).
    ===================================================================== */
-var PORTAL_CONFIG_BRANCH = "portal-data";   // keep equal to dataBranch below
+var PORTAL_CONFIG_BRANCH = "main";   // the branch of the data repository that holds the data file
 var PORTAL_CONFIG = {
   domain: "@id-projects.com",
 
@@ -49,13 +49,13 @@ var PORTAL_CONFIG = {
      each person's own browser only (a preview). */
   storage: "github",
 
-  /* The repository that holds the portal AND its data file. It must be PRIVATE:
-     the data file contains everyone's records and password hashes. */
+  /* The separate, PRIVATE repository that holds only the data file. It must stay private:
+     the file contains everyone's records and password hashes. */
   github: {
     owner: "DannyGelman95",
-    repo: "ID-Projects"
+    repo: "ID-Projects-Data"
   },
-  /* the data file and the branch it is committed on (created on first use) */
+  /* the data file and the branch of that repository it is committed on */
   dataFile: "ID-Projects-Data.json",
   dataBranch: PORTAL_CONFIG_BRANCH,
 
