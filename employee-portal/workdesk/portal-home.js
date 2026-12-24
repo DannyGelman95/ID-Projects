@@ -345,11 +345,13 @@ function AccessModal(p) {
       h("div", { className: "grow col", style: { gap: 2 } }, h("b", null, label), h("span", { className: "cap" }, hint)));
   };
   function save() {
-    var same = f.workdesk === def.workdesk && f.taskana === def.taskana && f.kb === def.kb && f.hr === def.hr && f.expenses === def.expenses;
+    var same = f.workdesk === def.workdesk && f.taskana === def.taskana && f.kb === def.kb && f.hr === def.hr;
     p.mutate(function (d) {
       var t = byId(d.users, person.id); if (!t) return;
       var before = t.access || null;
-      if (same) delete t.access; else t.access = { workdesk: f.workdesk, taskana: f.taskana, kb: f.kb, hr: f.hr, expenses: f.expenses };
+      /* only a founder changes who sees the expenses; anyone else's save keeps what was there */
+      var exp = p.user.role === "CEO" ? f.expenses : IDPortal.access(t).expenses;
+      if (same && exp === def.expenses) delete t.access; else t.access = { workdesk: f.workdesk, taskana: f.taskana, kb: f.kb, hr: f.hr, expenses: exp };
       audit(d, p.user.id, "Portal access changed for " + t.fullName, "users", t.id, before, t.access || null);
     });
     toast("Portal access saved.", "ok");
@@ -374,7 +376,7 @@ function AccessModal(p) {
         }),
         h("div", { className: "cap" }, "Admin: everything · Manager: any task, project settings · Member: tasks · External: only their own tasks · Viewer: read and comment.")),
       check("kb", "Knowledge Base", "Onboarding, company rules and training material."),
-      check("expenses", "Business Expenses", "The company's own expenses, receipts and the report for the accountant. For founders, Operations and Finance."),
+      p.user.role === "CEO" && person.role !== "CEO" ? check("expenses", "Payroll accountant / bookkeeper", "Opens Business Expenses: the company's expenses, receipts and report. Only the founders see it and can name someone here.") : null,
       h("div", { className: "panel pad col", style: { gap: 6 } },
         h("b", null, "Human Resources"),
         h("span", { className: "cap" }, "Company news, events, surveys, performance reviews, the directory and recognition."),

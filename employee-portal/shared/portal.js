@@ -102,7 +102,7 @@ var IDPortal = (function () {
   var DEFAULT_HR = { CEO: "Admin", OPS: "Admin", EXT: "none" };
   var DEFAULT_TASKANA = { CEO: "Admin", OPS: "Admin", PM: "Manager", TL: "Manager", SEN: "Member", EMP: "Member", EXT: "External", FIN: "Viewer", VIEW: "Viewer" };
   function defaultAccess(role) {
-    return { workdesk: true, taskana: DEFAULT_TASKANA[role] || "Viewer", kb: role !== "EXT" && role !== "VIEW", hr: DEFAULT_HR[role] || "Member", expenses: role === "CEO" || role === "OPS" || role === "FIN" };
+    return { workdesk: true, taskana: DEFAULT_TASKANA[role] || "Viewer", kb: role !== "EXT" && role !== "VIEW", hr: DEFAULT_HR[role] || "Member", expenses: role === "CEO" };
   }
   /* { workdesk: bool, taskana: "Admin"…"Viewer" | "none", kb: bool, hr: "Admin" | "Member" | "none", expenses: bool } */
   function access(u) {
@@ -113,7 +113,8 @@ var IDPortal = (function () {
       taskana: a.taskana == null ? d.taskana : (TASKANA_ROLES.indexOf(a.taskana) >= 0 ? a.taskana : "none"),
       kb: a.kb == null ? d.kb : !!a.kb,
       hr: a.hr == null ? d.hr : (HR_ROLES.indexOf(a.hr) >= 0 ? a.hr : "none"),
-      expenses: a.expenses == null ? d.expenses : !!a.expenses
+      /* the company's expenses: the founders, and whoever a founder named as payroll accountant / bookkeeper. No role opens it. */
+      expenses: u.role === "CEO" || a.expenses === true
     };
     if (!u.isActive || u.pendingActivation) { out.workdesk = false; out.taskana = "none"; out.kb = false; out.hr = "none"; out.expenses = false; }
     return out;

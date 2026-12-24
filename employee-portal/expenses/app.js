@@ -150,13 +150,14 @@ document.documentElement.lang = "he"; document.documentElement.dir = "rtl";
     licensed: "מקזזים מע״מ לפי חשבוניות מס, וההוצאה המוכרת היא הסכום שנשאר."
   };
   function bizType(S) { var v = S.form === "company" ? "" : R.VATS[S.vat || ""]; return [S.form ? R.FORMS[S.form] : "", S.vat ? v : ""].filter(Boolean).join(" · ") || "סוג העסק עוד לא נקבע"; }
+  function viewers() { return people().filter(function (u) { return IDPortal.access(u).expenses; }).map(function (u) { return (u.fullNameHe || u.fullName) + (u.role === "CEO" ? " (מייסד)" : " (הנהלת חשבונות)"); }).join(", "); }
   function drawSettings() {
     var S = DB.settings;
     main.innerHTML = '<div class="head"><h1>הגדרות העסק</h1></div><form id="sform" class="form narrow"><label>צורת העסק<select name="form">' + opts(Object.keys(R.FORMS).map(function (k) { return [k, R.FORMS[k]]; }), S.form) + '</select><small id="fhelp">' + esc(FORM_HELP[S.form || ""]) + "</small></label>" +
       '<label id="vatbox"' + (S.form === "company" ? " hidden" : "") + '>מעמד במע״מ<select name="vat">' + opts(Object.keys(R.VATS).map(function (k) { return [k, R.VATS[k]]; }), S.vat) + '</select><small id="vhelp">' + esc(VAT_HELP[S.vat || ""]) + "</small></label>" +
       '<label>שם העסק בדו״ח<input name="name" maxlength="80" value="' + esc(S.name || "I&D Projects") + '"></label><label>מספר עוסק או ח״פ<input name="taxId" inputmode="numeric" maxlength="20" value="' + esc(S.taxId) + '"></label>' +
       '<label>תאריך פתיחת העסק<input type="date" name="opened" value="' + esc(S.opened) + '"><small>לפי אישור הפתיחה במע״מ. הוצאות מלפני התאריך הזה יסומנו לבדיקה, והמע״מ עליהן לא יקוזז אוטומטית.</small></label><button class="b">שמירה</button></form>' +
-      '<section class="fineprint"><h2>איפה הנתונים נשמרים</h2><p>' + (EXStore.remote ? "ההוצאות וצילומי המסמכים נשמרים במאגר הפרטי <bdi style='white-space:nowrap'>ID-Projects-Data</bdi> ב־GitHub, יחד עם שאר נתוני הפורטל. העמוד הזה פתוח למייסדים, לתפעול ולכספים. מי שיש לו אסימון גישה למאגר יכול טכנית לקרוא את הקובץ עצמו." : "הנתונים נשמרים רק בדפדפן הזה.") + "</p><p>את ההרשאות משנים ב־WorkDesk, תחת Management ואז People.</p></section>";
+      '<section class="fineprint"><h2>איפה הנתונים נשמרים</h2><p>' + (EXStore.remote ? "ההוצאות וצילומי המסמכים נשמרים במאגר פרטי ב־GitHub. " + (EXStore.own ? "זה מאגר נפרד משאר נתוני הפורטל, ופותחים אותו באסימון גישה משלו. מי שאין לו את האסימון לא יכול לקרוא את הנתונים." : "זה אותו מאגר של שאר נתוני הפורטל, ולכן מי שיש לו אסימון גישה לפורטל יכול טכנית לקרוא את הקובץ עצמו.") : "הנתונים נשמרים רק בדפדפן הזה.") + "</p><h2>מי רואה את העמוד</h2><p>" + esc(viewers()) + ".</p><p>רק מייסד יכול לתת גישה לחשב/ת שכר או למנהל/ת חשבונות: ב־WorkDesk, תחת Management ואז People, לוחצים על העיפרון ליד הרשאות הפורטל של אותו אדם.</p></section>";
   }
 
   /* ---------- the form ---------- */
@@ -294,6 +295,7 @@ document.documentElement.lang = "he"; document.documentElement.dir = "rtl";
   document.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (ev.target.id === "eform") submit();
+    if (ev.target.id === "tform") { var tb = ev.target.querySelector("button"), tv = ev.target.elements.token.value.trim(); if (!tv) return; tb.disabled = true; EXStore.setToken(tv).then(start, function (x) { tb.disabled = false; toast(x.message, true); }); }
     if (ev.target.id === "sform") { var o = {}; new FormData(ev.target).forEach(function (v, k) { o[k] = String(v).trim(); }); save(function (d) { Object.assign(d.settings, o); }, "ההגדרות נשמרו").catch(function (x) { toast("השמירה נכשלה: " + x.message, true); }); }
   });
   document.addEventListener("input", function (ev) {
@@ -318,5 +320,12 @@ document.documentElement.lang = "he"; document.documentElement.dir = "rtl";
   if (!USER) return;
   $("shell").hidden = false; $("who").textContent = USER.fullNameHe || USER.fullName || "";
   main.innerHTML = '<p class="none">טוען…</p>';
-  reload().catch(function (e) { main.innerHTML = '<div class="empty"><h2>הנתונים לא נטענו</h2><p>' + esc(e.message) + "</p></div>"; });
+  function start() {
+    return EXStore.ready().then(reload).then(function () { $("tabs").hidden = false; }).catch(function (e) {
+      $("tabs").hidden = !!e.token;
+      main.innerHTML = e.token ? '<form id="tform" class="form narrow"><div><h1>כניסה להוצאות</h1><p>' + esc(e.message) + '</p></div><label>אסימון גישה<input name="token" type="password" autocomplete="off" required><small>האסימון נשמר רק במכשיר הזה. מקבלים אותו מדני או מינון. זה לא האסימון של הפורטל.</small></label><button class="b">כניסה</button></form>'
+        : '<div class="empty"><h2>הנתונים לא נטענו</h2><p>' + esc(e.message) + "</p></div>";
+    });
+  }
+  start();
 })();
