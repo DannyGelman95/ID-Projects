@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>I&amp;D Projects Knowledge Base</title>
+<meta name="description" content="I&amp;D Projects's internal employee knowledge base — onboarding, company rules and training materials.">
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* set the theme before the first paint, to avoid a light/dark flash.
+   The Employee Portal's theme (shared by every part of the portal), else the system setting. */
+(function(){try{var v=localStorage.getItem("idp-workdesk-theme");
+if(v!=="dark"&&v!=="light"){v=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+document.documentElement.setAttribute("data-theme",v);}catch(e){}})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cpath d='M78 34H42a10 10 0 00-10 10v152a10 10 0 0010 10h36' fill='none' stroke='%231F3A66' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M162 34h36a10 10 0 0110 10v152a10 10 0 01-10 10h-36' fill='none' stroke='%231F3A66' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M148 92A44 44 0 10152 148V122H122' fill='none' stroke='%23F08A24' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<link rel="stylesheet" href="../shared/chrome.css?v=2">
+<style>
+:root{
+  --paper:#F6F7FD; --surface:#FFFFFF; --wash:#EEF1FF; --sunk:#E6E9F4;
+  --ink:#0E1222; --body:#2A2C38; --muted:#5A6178; --faint:#888A94;
+  --line:#D5DBF0; --line-soft:#DDE0ED;
+  --accent:#1C34B8; --accent-bright:#2B4BF2; --accent-ink:#16298F;
+  --red:#E05C4B; --amber:#F0A32C; --blue:#3B7DD8;
+  --note-bg:#EAF2FC; --note-fg:#1F4E8C; --warn-bg:#EEF1FF; --warn-fg:#7A4E07;
+  --chrome-bg:#0E1222; --chrome-fg:#E3E8F8; --chrome-fg-soft:#B2BBDD;
+  --shadow:0 1px 2px rgba(14,18,34,.05), 0 8px 24px -16px rgba(14,18,34,.28);
+  --sans:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Noto Sans Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0C1020; --surface:#121830; --wash:#161B33; --sunk:#0E1326;
+    --ink:#E6EAFB; --body:#CBD1E8; --muted:#A8AFC8; --faint:#646C86;
+    --line:#262C4A; --line-soft:#1D2440;
+    --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
+    --red:#F07E6E; --amber:#F5B84F; --blue:#7FB2F0;
+    --note-bg:#15263A; --note-fg:#A9CBF3; --warn-bg:#33270F; --warn-fg:#F3CD85;
+    --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0C1020; --surface:#121830; --wash:#161B33; --sunk:#0E1326;
+  --ink:#E6EAFB; --body:#CBD1E8; --muted:#A8AFC8; --faint:#646C86;
+  --line:#262C4A; --line-soft:#1D2440;
+  --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
+  --red:#F07E6E; --amber:#F5B84F; --blue:#7FB2F0;
+  --note-bg:#15263A; --note-fg:#A9CBF3; --warn-bg:#33270F; --warn-fg:#F3CD85;
+  --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--body);
+  font-family:var(--serif); font-size:16.5px; line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent-ink); text-underline-offset:2px; text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+[hidden]{display:none !important}
+
+/* ---------- top bar: shared/chrome.css ---------- */
+
+/* ---------- shell: the contents column, then topic cards on the home screen or one focused article ---------- */
+.shell{max-width:1400px; margin:0 auto; padding:0 20px 64px}
+main{padding-block:28px; min-width:0}
+
+/* ---------- home ---------- */
+.home-h{font-family:var(--sans); font-weight:600; font-size:22px; color:var(--ink); margin:0 0 4px}
+.home-sub{color:var(--muted); margin:0 0 20px}
+.group{margin:0 0 30px}
+.group-h{display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin:0 0 12px}
+.group-h svg{width:20px; height:20px; color:var(--accent); flex:0 0 auto}
+.group-h h2{font-family:var(--sans); font-weight:600; font-size:17px; color:var(--ink); margin:0}
+.group-h span{font-family:var(--sans); font-size:13.5px; color:var(--muted)}
+.tcards{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px}
+.tcard{
+  display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:12px; text-decoration:none;
+  background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); color:var(--body);
+  transition:border-color .15s, transform .15s;
+}
+.tcard:hover{border-color:var(--accent); transform:translateY(-1px); color:var(--body)}
+.tcard svg{width:22px; height:22px; color:var(--accent)}
+.tcard b{font-family:var(--sans); font-weight:600; font-size:15.5px; color:var(--ink); line-height:1.3}
+.tcard span{font-family:var(--sans); font-size:13.5px; color:var(--muted); line-height:1.45}
+.tcard em{font-style:normal; font-family:var(--mono); font-size:11.5px; color:var(--accent-ink); margin-top:auto; padding-top:4px}
+.tcard.start{border-color:var(--accent); background:var(--wash)}
+
+/* ---------- reader ---------- */
+.reader{max-width:760px; margin:0 auto}
+.backbtn{
+  display:inline-flex; align-items:center; gap:6px; font-family:var(--sans); font-weight:600; font-size:13.5px;
+  padding:6px 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  text-decoration:none; margin-bottom:14px;
+}
+.backbtn:hover{border-color:var(--accent); color:var(--accent-ink)}
+.backbtn svg{width:15px; height:15px}
+.ui-ic{display:inline-block; width:1.05em; height:1.05em; vertical-align:-.17em; color:var(--accent-ink)}
+.ui-ic svg{width:100%; height:100%; display:block}
+[dir="rtl"] .ui-ic[data-ic="back"] svg{transform:scaleX(-1)}
+[dir="rtl"] .backbtn svg{transform:scaleX(-1)}
+
+/* ---------- article ---------- */
+.crumbs{font-family:var(--sans); font-size:12.5px; color:var(--faint); margin-bottom:10px}
+.crumbs a{color:var(--muted); text-decoration:none}
+.crumbs a:hover{color:var(--accent-ink)}
+article h1{font-family:var(--sans); font-weight:600; font-size:clamp(24px,3vw,31px); line-height:1.15; color:var(--ink); margin:0 0 6px; letter-spacing:-.015em}
+article .meta{font-family:var(--sans); font-size:12.5px; color:var(--faint); margin-bottom:22px}
+article .lede{font-size:17.5px; color:var(--muted); margin:0 0 22px}
+article > *{max-width:70ch}
+article h2{font-family:var(--sans); font-weight:600; font-size:19px; color:var(--ink); margin:30px 0 8px}
+article h3{font-family:var(--sans); font-weight:600; font-size:16px; color:var(--ink); margin:22px 0 6px}
+article p{margin:0 0 14px}
+article ul, article ol{margin:0 0 16px; padding-inline-start:22px}
+article li{margin-bottom:6px}
+article li::marker{color:var(--accent)}
+strong{font-weight:600; color:var(--ink)}
+code{font-family:var(--mono); font-size:.87em; background:var(--sunk); padding:1px 5px; border-radius:4px; color:var(--ink)}
+.steps{list-style:none; padding:0 !important; counter-reset:s}
+.steps > li{counter-increment:s; position:relative; padding-inline-start:36px; margin-bottom:10px}
+.steps > li::before{
+  content:counter(s); position:absolute; inset-inline-start:0; top:.15em; font-family:var(--mono); font-size:11.5px; font-weight:500;
+  width:23px; height:23px; display:grid; place-items:center; border-radius:50%; background:var(--chrome-bg); color:var(--chrome-fg);
+}
+article figure{margin:4px 0 20px}
+article figure img{display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:var(--surface)}
+article figure.phone img{max-width:260px}
+article figcaption{font-family:var(--sans); font-size:12.5px; color:var(--muted); margin-top:6px}
+.callout{border-radius:6px; padding:12px 16px; margin:0 0 18px; font-size:15.5px; border-inline-start:3px solid}
+.callout.note{background:var(--note-bg); color:var(--note-fg); border-color:var(--blue)}
+.callout.warn{background:var(--warn-bg); color:var(--warn-fg); border-color:var(--amber)}
+.callout.tip{background:var(--wash); color:var(--body); border-color:var(--accent)}
+.callout b{color:inherit}
+table{border-collapse:collapse; width:100%; font-family:var(--sans); font-size:14px; margin:0 0 18px}
+th,td{text-align:start; padding:8px 10px; border-bottom:1px solid var(--line)}
+th{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.pager{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line-soft); font-family:var(--sans); font-size:14px}
+.pager a{display:flex; flex-direction:column; gap:2px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; text-decoration:none; color:var(--ink); background:var(--surface)}
+.pager a:hover{border-color:var(--accent)}
+.pager a small{font-size:11.5px; color:var(--muted)}
+.pager a.next{text-align:end; grid-column:2}
+
+/* ---------- search results ---------- */
+.results{list-style:none; padding:0; margin:0}
+.results li{padding:12px 0; border-bottom:1px solid var(--line-soft)}
+.results a{font-family:var(--sans); font-weight:600; font-size:16px; text-decoration:none}
+.results .c{font-family:var(--sans); font-size:12px; color:var(--faint); margin-inline-start:8px}
+.results p{margin:4px 0 0; font-size:14.5px; color:var(--muted)}
+
+/* ---------- gate ---------- */
+.gate{max-width:560px; margin:60px auto; padding:0 20px; text-align:center}
+.gate .card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:32px 26px; box-shadow:var(--shadow)}
+.gate .big{font-size:40px; line-height:1}
+.gate h1{font-family:var(--sans); font-weight:600; font-size:22px; color:var(--ink); margin:12px 0 8px}
+.gate p{color:var(--muted); margin:0 0 18px}
+.btn{
+  display:inline-block; font-family:var(--sans); font-weight:600; font-size:14.5px; padding:10px 18px; border-radius:10px;
+  background:var(--accent); color:#070A16; text-decoration:none;
+}
+.btn:hover{background:var(--accent-bright); color:#070A16}
+
+@media (prefers-reduced-motion:reduce){ .tcard{transition:none} }
+@media print{ .pager,.backbtn{display:none} }
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px}
+.chip{font-family:var(--sans); font-size:12.5px; font-weight:600; border:1px solid var(--line); background:var(--wash); color:var(--accent-ink); border-radius:999px; padding:2px 10px}
+/* the Word course: document-type cards and the shortcut sheet */
+.docmocks{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin:0 0 20px; max-width:none !important}
+.docmock{display:flex; flex-direction:column; gap:6px; min-height:190px; max-width:100%; padding:10px 14px; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:3px; font-family:var(--sans)}
+.docmock .mk{font-size:9.5px; letter-spacing:.14em; text-align:center; color:var(--muted); font-weight:600}
+.docmock .mk:last-child{margin-top:auto}
+.docmock b{font-size:13.5px; color:var(--ink); line-height:1.3; padding-bottom:6px; border-bottom:2px solid var(--accent)}
+.docmock span{font-size:12px; color:var(--muted); line-height:1.5}
+.kbd-table td:first-child{white-space:nowrap}
+/* sections with sub-sections (Technical Writing Training: Word, Excel, PowerPoint) */
+.subgroup{margin:0 0 18px}
+.sub-h{font-family:var(--sans); font-weight:600; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
+.soon{font-family:var(--sans); font-size:13.5px; color:var(--faint); margin:0; padding:12px 16px; border:1px dashed var(--line); border-radius:12px}
+
+/* editing the Knowledge Base */
+.kbhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.kbacts{display:flex;gap:8px;flex-wrap:wrap}
+.kbbtn{display:inline-flex;align-items:center;gap:6px;font:600 13.5px var(--sans);padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.kbbtn svg{width:15px;height:15px}.kbbtn:hover{filter:brightness(1.1)}
+.kbbtn{color:#fff}:root[data-theme="dark"] .kbbtn{color:#0C1020}
+.kbbtn.ghost,:root[data-theme] .kbbtn.ghost{background:transparent;color:var(--accent)}
+.kbbtn.mini,:root[data-theme] .kbbtn.mini{padding:4px 9px;font-size:12px;border-radius:8px;background:transparent;color:var(--accent);border-color:var(--line)}
+.kbbtn.danger,:root[data-theme] .kbbtn.danger{color:var(--red);border-color:var(--line)}.kbbtn.danger.solid,:root[data-theme] .kbbtn.danger.solid{background:var(--red);border-color:var(--red);color:#fff}
+.kbbtn.solid{background:var(--accent)}
+.kbtools{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+.group-h{flex-wrap:wrap}
+.kbdlg{position:fixed;inset:0;z-index:2000;background:rgba(14,18,34,.55);display:grid;place-items:center;padding:16px;overflow:auto}
+.kbcard{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(440px,100%);box-shadow:var(--shadow);font-family:var(--sans)}
+.kbcard.wide{width:min(760px,100%)}
+.kbcard h3{margin:0 0 12px;font:700 18px var(--sans)}
+.kbcard label,.edlabel{display:block;font:600 12.5px var(--sans);color:var(--muted);margin:0 0 12px}
+.kbcard input,.kbcard select{display:block;width:100%;margin-top:5px;font:400 15px var(--sans);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.kbq{margin:0 0 16px;font-size:15px;line-height:1.5}
+.kbrow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.kberr{color:var(--red);font-size:13px;min-height:1em;margin:4px 0}
+.edtools{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--wash)}
+.edb{min-width:34px;height:30px;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:7px;cursor:pointer;font:600 13px var(--sans)}.edb:hover{background:var(--surface);border-color:var(--line)}
+.edbody{min-height:240px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:0 0 10px 10px;padding:12px 14px;background:var(--paper);font:400 15px/1.65 var(--sans);outline:none}
+.edbody:focus{border-color:var(--accent)}
+.kbmsg{position:fixed;inset-block-end:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--chrome-bg);color:#fff;padding:9px 16px;border-radius:10px;font:600 13.5px var(--sans);opacity:0;pointer-events:none;transition:opacity .2s;z-index:3000}
+.kbmsg.on{opacity:1}.kbmsg.bad{background:var(--red)}
+</style>
+<link rel="stylesheet" href="../shared/design.css?v=1">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="wordmark" href="#/">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10.00" fill="#2B4BF2"/><path transform="translate(5.76 22.89) scale(0.01397)" fill="#FFFFFF" d="M94.75 0.0Q84.125 0.0 76.875 -7.25Q69.625 -14.5 69.625 -25.125V-674.875Q69.625 -685.5 76.875 -692.75Q84.125 -700.0 94.75 -700.0H229.375Q240 -700 247.25 -692.75Q254.5 -685.5 254.5 -674.875V-25.125Q254.5 -14.5 247.25 -7.25Q240 0 229.375 0.0Z M613.75 10.0Q536 10 478.5 -14.375Q421.0 -38.75 389.5625 -84.9375Q358.125 -131.125 358.125 -194.625Q358.125 -237.875 374.875 -272.0625Q391.625 -306.25 422.125 -334.0Q452.625 -361.75 493.375 -385.0Q454.875 -426.5 438.25 -462.1875Q421.625 -497.875 421.625 -533.75Q421.625 -580.875 446.0 -620.625Q470.375 -660.375 518.9375 -685.1875Q567.5 -710.0 639.375 -710.0Q706 -710 752.1875 -685.875Q798.375 -661.75 822.75 -622.3125Q847.125 -582.875 847.125 -536.875Q847.125 -496.5 829.625 -464.5625Q812.125 -432.625 780.8125 -406.5Q749.5 -380.375 708.25 -356.125L826.75 -237.25Q834.25 -250.0 849.375 -277.875Q864.5 -305.75 878.0 -351.5Q881.25 -366.0 898.75 -366.0H1000.25Q1009 -366 1014.375 -360.625Q1019.75 -355.25 1019.75 -346.5Q1019.375 -327.875 1010.0625 -302.5625Q1000.75 -277.25 985.6875 -248.8125Q970.625 -220.375 952.9375 -193.9375Q935.25 -167.5 918.375 -146.0L1029.5 -32.5Q1036.625 -25.375 1036.625 -17.75Q1036.625 -10.0 1031.625 -5.0Q1026.625 0.0 1017.875 0.0H882.125Q872.125 0.0 866.25 -3.3125Q860.375 -6.625 856 -10L811.375 -52.75Q770.25 -20.25 721.8125 -5.125Q673.375 10.0 613.75 10.0ZM613.75 -116.875Q643.125 -116.875 669.4375 -125.75Q695.75 -134.625 717.25 -154.0L583.5 -287.0Q556.625 -272.75 537.3125 -251.5625Q518.0 -230.375 518.0 -201.5Q518.0 -175.375 531.875 -156.3125Q545.75 -137.25 567.6875 -127.0625Q589.625 -116.875 613.75 -116.875ZM622.75 -447.625Q645.625 -459.5 664.0 -471.5625Q682.375 -483.625 692.9375 -498.625Q703.5 -513.625 703.5 -531.875Q703.5 -559.125 685.25 -575.5Q667.0 -591.875 638.75 -591.875Q613.5 -591.875 593.75 -575.6875Q574.0 -559.5 574.0 -531.25Q574.0 -519.375 578.5 -507.0625Q583.0 -494.75 594.0 -480.4375Q605.0 -466.125 622.75 -447.625Z M1140.75 0.0Q1130.125 0.0 1122.875 -7.25Q1115.625 -14.5 1115.625 -25.125V-674.5Q1115.625 -685.5 1122.875 -692.75Q1130.125 -700.0 1140.75 -700.0H1400.625Q1499.125 -700.0 1567.875 -668.6875Q1636.625 -637.375 1674.0 -576.5625Q1711.375 -515.75 1713.625 -426.875Q1715.25 -383.125 1715.25 -349.875Q1715.25 -316.625 1713.625 -274.125Q1710.375 -180.875 1674.75 -119.9375Q1639.125 -59.0 1571.6875 -29.5Q1504.25 0.0 1405.625 0.0ZM1295.5 -144.375H1400.625Q1444.375 -144.375 1472.75 -157.75Q1501.125 -171.125 1515.6875 -200.1875Q1530.25 -229.25 1531.25 -276.0Q1532.875 -305.375 1533.1875 -328.1875Q1533.5 -351.0 1533.1875 -373.9375Q1532.875 -396.875 1531.25 -425.0Q1529.25 -492.5 1495.5625 -524.0625Q1461.875 -555.625 1395.625 -555.625H1295.5Z"/></svg>
+      <div><b>I&amp;D Projects</b><small data-t="kicker">Employee Portal · Knowledge Base</small></div>
+    </a>
+    <div class="search" id="searchwrap" hidden>
+      <span class="ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+      <input type="search" id="q" autocomplete="off">
+    </div>
+    <div class="tools">
+      <span class="who" id="who"></span>
+      <a class="iconlink" href="../index.html" id="to-portal" data-tip="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></a>
+      <a class="iconlink" href="../index.html#/workdesk/time" id="to-workdesk" title="WorkDesk" aria-label="WorkDesk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/></svg></a>
+      <a class="iconlink" href="../taskana/index.html" id="to-taskana" title="Taskana" aria-label="Taskana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l3 3 5-6"/></svg></a>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="langbtn" id="langbtn"></button>
+      <button type="button" class="themebtn" id="themebtn" title="Switch theme" aria-label="Switch to the dark theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell layout" id="shell" hidden>
+  <nav class="toc" id="toc"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script src="../config.js"></script>
+<script src="../shared/portal.js"></script>
+<script src="../shared/datafile.js"></script>
+<script src="../shared/shell.js?v=1"></script>
+<script src="../shared/toc.js?v=1"></script>
+<script src="kb.js"></script>
+</body>
+</html>
