@@ -104,7 +104,7 @@ var Store = (function () {
             function () { throw fail("No connection to GitHub.", { network: true }); });
   }
   function httpError(r) { return r.json().then(function (j) { return fail((j && j.message) || ("GitHub error " + r.status), { status: r.status }); }, function () { return fail("GitHub error " + r.status, { status: r.status }); }); }
-  var df = remote ? IDData.make("kb", { fetch: ghFetch, repo: "/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo), branch: C.dataBranch || "portal-data", file: C.dataFile || "ID-Projects-Data.json", httpError: httpError,
+  var df = remote ? IDData.make("kb", { fetch: ghFetch, repo: "/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo), branch: C.dataBranch || "main", file: C.dataFile || "ID-Projects-Data.json", httpError: httpError,
     message: function () { var u = IDPortal.sessionUser(); return "Knowledge Base: updated" + (u && u.fullName ? " by " + u.fullName : ""); } }) : null;
   function fresh() {
     if (!remote) { var t = null; try { t = localStorage.getItem(LOCAL_KEY); } catch (e) {} return Promise.resolve(t ? { data: JSON.parse(t), etag: null } : { data: starter(), etag: null, isNew: true }); }
