@@ -72,6 +72,13 @@ var PORTAL_CONFIG = {
     fileName: "workdesk-data.json"
   },
 
+  /* Business Expenses. repo: a PRIVATE repository of its own (same owner), opened with a second access token that
+     only the founders and the bookkeeper have. Empty: the expenses are kept in the data file above, where everyone
+     with the portal's token can technically read them. */
+  expenses: {
+    repo: ""
+  },
+
   taskana: {
     branch: PORTAL_CONFIG_BRANCH,
     path: "",

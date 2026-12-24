@@ -38,8 +38,11 @@ Topics and articles are added, edited and removed in the page itself (founders, 
 everyone with access reads). Content is the `kb` section of the data file.
 
 ## Business Expenses (`expenses/`)
-The company's own expenses (not employees' expense claims, which stay in WorkDesk), in Hebrew. Founders, Operations and
-Finance have access by default; change it per person under Management → People → Portal access.
+The company's own expenses (not employees' expense claims, which stay in WorkDesk), in Hebrew. Only the
+founders, and whoever a founder names as payroll accountant / bookkeeper (Management → People → Portal access), can open it.
+The page check is not what protects the data: anyone with the token of the repository can read the file. Set
+`expenses.repo` in `config.js` to keep the expenses in a private repository of their own (`expenses.json`, `receipts/`) with a
+second token that only those people have.
 - `rules.js`: the Israeli recognition rules as data: yearly amounts, VAT, allocation-number thresholds, depreciation, categories
   and filling instructions. **Review it once a year** and update `CHECKED` and `YEARS`.
 - `calc.js`: applies the rules; `node expenses/calc.test.js` checks it. `store.js`: storage. `app.js`: the page.

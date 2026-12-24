@@ -10,17 +10,26 @@
 var EXStore = (function () {
   var C = (typeof PORTAL_CONFIG !== "undefined" && PORTAL_CONFIG) || {}, g = C.github || {};
   var remote = C.storage === "github" && g.owner && g.repo, KEY = "idp-expenses-v1", FKEY = "idp-expenses-file:";
-  var REPO = "/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo), BRANCH = C.dataBranch || "main";
-  function fail(m) { return new Error(m); }
+  /* own: the expenses have a private repository and an access token of their own (config.js → expenses.repo) */
+  var own = !!(remote && C.expenses && C.expenses.repo), TOKEN = own ? "idp-expenses-github-token" : IDPortal.GITHUB_TOKEN_KEY;
+  var REPO = "/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(own ? C.expenses.repo : g.repo), BRANCH = own ? "main" : C.dataBranch || "main";
+  function fail(m, tok) { var e = new Error(m); e.token = !!tok; return e; }
   function gh(method, path, body, accept) {
-    var tok = ""; try { tok = localStorage.getItem(IDPortal.GITHUB_TOKEN_KEY) || ""; } catch (e) {}
+    var tok = ""; try { tok = localStorage.getItem(TOKEN) || ""; } catch (e) {}
+    if (!tok && own) return Promise.reject(fail("צריך להזין פעם אחת במכשיר הזה את אסימון הגישה להוצאות.", true));
     if (!tok) return Promise.reject(fail("המכשיר עדיין לא מחובר לנתונים. פתחו את WorkDesk מפורטל העובדים, הזינו שם את אסימון הגישה, וחזרו לכאן."));
     return fetch("https://api.github.com" + path, { method: method, cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { if (r.status === 401) throw fail("אסימון הגישה של GitHub לא תקף. היכנסו ל־WorkDesk והזינו אסימון חדש."); return r; }, function () { throw fail("אין חיבור לאינטרנט. הנתונים לא נשמרו."); });
+      .then(function (r) { if (r.status === 401 && own) throw fail("אסימון הגישה להוצאות לא תקף.", true); if (r.status === 401) throw fail("אסימון הגישה של GitHub לא תקף. היכנסו ל־WorkDesk והזינו אסימון חדש."); return r; }, function () { throw fail("אין חיבור לאינטרנט. הנתונים לא נשמרו."); });
   }
   function httpError(r) { return r.json().then(function (j) { return fail((j && j.message) || "GitHub " + r.status); }, function () { return fail("GitHub " + r.status); }); }
   function by() { var u = IDPortal.sessionUser(); return u && u.fullName ? " by " + u.fullName : ""; }
-  var df = remote ? IDData.make("expenses", { fetch: gh, repo: REPO, branch: BRANCH, file: C.dataFile || "ID-Projects-Data.json", httpError: httpError, message: function () { return "Expenses: updated" + by(); } }) : null;
+  var df = remote ? IDData.make("expenses", { fetch: gh, repo: REPO, branch: BRANCH, file: own ? "expenses.json" : C.dataFile || "ID-Projects-Data.json", httpError: httpError, message: function () { return "Expenses: updated" + by(); } }) : null;
+  /* a token without access to the repository gets 404, the same answer as "no file yet": ask about the repository itself */
+  function ready() {
+    if (!own) return Promise.resolve();
+    return gh("GET", REPO).then(function (r) { if (r.status === 404 || r.status === 403) throw fail("לאסימון הזה אין גישה למאגר ההוצאות.", true); if (!r.ok) return httpError(r).then(function (e) { throw e; }); });
+  }
+  function setToken(v) { localStorage.setItem(TOKEN, v); return ready().catch(function (e) { if (e.token) localStorage.removeItem(TOKEN); throw e; }); }
   function shape(d) { d = d || {}; d.settings = d.settings || {}; d.entries = d.entries || []; return d; }
   function fresh() {
     if (!remote) { var t = null; try { t = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} return Promise.resolve({ data: shape(t), etag: null }); }
@@ -58,5 +67,5 @@ var EXStore = (function () {
       return r.arrayBuffer().then(function (x) { return new Blob([x], { type: type }); });
     });
   }
-  return { fresh: fresh, mutate: mutate, putFile: putFile, getFile: getFile, remote: remote };
+  return { ready: ready, setToken: setToken, own: own, fresh: fresh, mutate: mutate, putFile: putFile, getFile: getFile, remote: remote };
 })();

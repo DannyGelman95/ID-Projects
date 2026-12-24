@@ -23895,6 +23895,8 @@ function TeamManage(p) {
    Taskana and its role, the Handbook, the Knowledge Base) */
 function PeoplePanel(p) {
   var db = p.db, user = p.user, isAdmin = p.isAdmin;
+  /* a founder's role, password and status are changed only by a founder, and so are those of the payroll accountant / bookkeeper */
+  var founderOk = function (u) { return user.role === "CEO" || !IDPortal.access(Object.assign({}, u, { isActive: true, pendingActivation: false })).expenses; };
   var es = useState(null), editing = es[0], setEditing = es[1];
   var ds = useState(null), details = ds[0], setDetails = ds[1];
   function saveDetails(f) {
@@ -23921,11 +23923,11 @@ function PeoplePanel(p) {
           isAdmin ? h(Btn, { sm: true, kind: "t", className: "tap", title: "Edit details", "aria-label": "Edit the details of " + u.fullName, onClick: function () { setDetails(Object.assign({}, u)); } }, h(Icon, { n: "edit", size: 15 })) : null),
         h(EmailCopy, { value: u.email }),
         h(PhoneLink, { value: u.mobile }),
-        isAdmin && u.id !== user.id ? h("select", { value: u.role, onChange: function (e) {
+        isAdmin && u.id !== user.id && founderOk(u) ? h("select", { value: u.role, onChange: function (e) {
             var v = e.target.value;
             p.mutate(function (d) { var t = byId(d.users, u.id); if (t) { var b = t.role; t.role = v; audit(d, user.id, "Role change " + b + " → " + v + " for " + t.fullName, "users", u.id, null, null); } });
           }, className: "minisel nowheel", "aria-label": "Role of " + u.fullName },
-            ROLES.map(function (r) { return h("option", { key: r.code, value: r.code }, r.name); }))
+            ROLES.filter(function (r) { return r.code !== "CEO" || user.role === "CEO"; }).map(function (r) { return h("option", { key: r.code, value: r.code }, r.name); }))
           : h(Chip, { k: "gr", title: u.id === user.id ? "Your own role is changed by another administrator" : null }, roleName(u.role)),
         u.teamId ? nameOf(db.teams, u.teamId) : "—",
         u.managerId ? userName(db, u.managerId) : "—",
@@ -23937,10 +23939,10 @@ function PeoplePanel(p) {
           isAdmin ? h(Btn, { sm: true, kind: "t", className: "tap", title: "Change portal access", "aria-label": "Change portal access for " + u.fullName, onClick: function () { setEditing(u); } }, "\u270e") : null),
         h("div", { className: "row", style: { gap: 5 } },
           u.pendingActivation ? h(Chip, { k: "amber" }, "pending") : u.isActive ? h(Chip, { k: "gr" }, "active") : h(Chip, { k: "mut" }, "Inactive"),
-          isAdmin && !u.pendingActivation && u.id !== user.id ? h(Btn, { sm: true, kind: "t", onClick: function () {
+          isAdmin && !u.pendingActivation && u.id !== user.id && founderOk(u) ? h(Btn, { sm: true, kind: "t", onClick: function () {
             p.mutate(function (d) { var t = byId(d.users, u.id); if (t) { t.isActive = !t.isActive; audit(d, user.id, (t.isActive ? "Activated " : "Deactivated ") + t.fullName, "users", u.id, null, null); } });
           } }, u.isActive ? "Deactivate" : "Reactivate") : null,
-          PASSWORD_MODE && isAdmin && !u.pendingActivation && u.id !== user.id ? h(Btn, { sm: true, kind: "t", "aria-label": "Reset password for " + u.fullName, onClick: function () {
+          PASSWORD_MODE && isAdmin && !u.pendingActivation && u.id !== user.id && founderOk(u) ? h(Btn, { sm: true, kind: "t", "aria-label": "Reset password for " + u.fullName, onClick: function () {
             var pw = window.prompt("Temporary password for " + u.fullName + " (at least 12 characters, with an upper case letter, a lower case letter and a digit). They choose their own at the next sign-in.");
             if (pw == null) return;
             var e = PW_RULE(pw); if (e) { toast(e, "error"); return; }
