@@ -147,6 +147,7 @@ var APP_GLYPHS = {
   handbook: [["path", { d: "M4 4.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H4z" }], ["path", { d: "M20 4.5h-4.5A2.5 2.5 0 0 0 13 7v13a2.5 2.5 0 0 1 2.5-2.5H20z" }], ["path", { d: "M6.5 8.5h3.5M6.5 11.5h3.5" }]],
   kb: [["path", { d: "M9 18h6M10 21h4" }], ["path", { d: "M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z" }], ["path", { d: "M12 7v3.5M10.4 9h3.2" }]],
   hr: [["circle", { cx: 9, cy: 8, r: 3.2 }], ["path", { d: "M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5" }], ["path", { d: "M17.5 12.8l-.9-.8c-1.3-1.2-2.1-1.9-2.1-2.9 0-.8.6-1.4 1.4-1.4.5 0 .9.2 1.2.6.3-.4.7-.6 1.2-.6.8 0 1.4.6 1.4 1.4 0 1-.8 1.7-2.1 2.9z" }]],
+  expenses: [["path", { d: "M5 3.5h14v17l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 20.5z" }], ["path", { d: "M8.5 8.5h7M8.5 12.5h7" }]],
   news: [["path", { d: "M4 5h12v14H6a2 2 0 0 1-2-2z" }], ["path", { d: "M16 9h4v8a2 2 0 0 1-4 0" }], ["path", { d: "M7.5 9h5M7.5 12.5h5M7.5 16h3" }]],
   install: [["rect", { x: 7, y: 2.5, width: 10, height: 19, rx: 2.5 }], ["path", { d: "M12 7v7M9.3 11.5L12 14.2l2.7-2.7M10.5 18.5h3" }]]
 };
@@ -249,6 +250,12 @@ function PortalHome(p) {
       desc: "Company news, events and RSVPs, surveys, performance reviews, the people directory and recognition — everything people-related in one place.",
       stats: acc.hr === "none" ? [] : [h(Chip, { key: "r", k: "blue" }, tr(acc.hr === "Admin" ? "HR admin" : "Member")), h(Chip, { key: "c", k: "mut" }, "News · Events · Surveys · Reviews")],
       open: go("hr/index.html")
+    },
+    {
+      k: "expenses", name: "Business Expenses", on: acc.expenses, color: "#1C34B8", bg: "rgba(43,75,242,.12)",
+      desc: "The company's expenses with the Israeli tax recognition rules built in, receipts, and a report for the accountant.",
+      stats: [h(Chip, { key: "c", k: "mut" }, "Rules · Receipts · Report")],
+      open: go("expenses/index.html")
     }
   ];
 
@@ -312,7 +319,7 @@ function PortalHome(p) {
         h("a", { href: "install/index.html" }, h(AppGlyph, { kind: "install", style: { width: 16, height: 16 } }), "Install on your phone")),
 
       h("div", { className: "hubfoot" },
-        h("span", null, "I&D Projects Employee Portal · WorkDesk · Taskana · Knowledge Base · Human Resources"),
+        h("span", null, "I&D Projects Employee Portal · WorkDesk · Taskana · Knowledge Base · Human Resources · Business Expenses"),
         h("span", null, WDCloud.remote ? (WDCloud.storage === "github" ? "Data: GitHub" : "Data: OneDrive") : "Data: this browser (demo)"))));
 }
 
@@ -324,7 +331,8 @@ function AccessChips(p) {
     a.taskana !== "none" ? h(Chip, { k: "blue", title: "Taskana" }, "Taskana · ", tr(a.taskana)) : null,
     a.kb ? h(Chip, { k: "blue", title: "Knowledge Base" }, "KB") : null,
     a.hr !== "none" ? h(Chip, { k: "blue", title: "Human Resources" }, "HR", a.hr === "Admin" ? " · " : null, a.hr === "Admin" ? tr("Admin") : null) : null,
-    !a.workdesk && a.taskana === "none" && !a.kb && a.hr === "none" ? h("span", { className: "cap" }, "No access") : null);
+    a.expenses ? h(Chip, { k: "blue", title: "Business Expenses" }, "Business Expenses") : null,
+    !a.workdesk && a.taskana === "none" && !a.kb && a.hr === "none" && !a.expenses ? h("span", { className: "cap" }, "No access") : null);
 }
 function AccessModal(p) {
   var person = p.person, cur = IDPortal.access(Object.assign({}, person, { isActive: true, pendingActivation: false }));
@@ -337,11 +345,11 @@ function AccessModal(p) {
       h("div", { className: "grow col", style: { gap: 2 } }, h("b", null, label), h("span", { className: "cap" }, hint)));
   };
   function save() {
-    var same = f.workdesk === def.workdesk && f.taskana === def.taskana && f.kb === def.kb && f.hr === def.hr;
+    var same = f.workdesk === def.workdesk && f.taskana === def.taskana && f.kb === def.kb && f.hr === def.hr && f.expenses === def.expenses;
     p.mutate(function (d) {
       var t = byId(d.users, person.id); if (!t) return;
       var before = t.access || null;
-      if (same) delete t.access; else t.access = { workdesk: f.workdesk, taskana: f.taskana, kb: f.kb, hr: f.hr };
+      if (same) delete t.access; else t.access = { workdesk: f.workdesk, taskana: f.taskana, kb: f.kb, hr: f.hr, expenses: f.expenses };
       audit(d, p.user.id, "Portal access changed for " + t.fullName, "users", t.id, before, t.access || null);
     });
     toast("Portal access saved.", "ok");
@@ -366,6 +374,7 @@ function AccessModal(p) {
         }),
         h("div", { className: "cap" }, "Admin: everything · Manager: any task, project settings · Member: tasks · External: only their own tasks · Viewer: read and comment.")),
       check("kb", "Knowledge Base", "Onboarding, company rules and training material."),
+      check("expenses", "Business Expenses", "The company's own expenses, receipts and the report for the accountant. For founders, Operations and Finance."),
       h("div", { className: "panel pad col", style: { gap: 6 } },
         h("b", null, "Human Resources"),
         h("span", { className: "cap" }, "Company news, events, surveys, performance reviews, the directory and recognition."),

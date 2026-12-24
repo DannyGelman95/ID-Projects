@@ -8,7 +8,7 @@ English and Hebrew (RTL), light and dark.
 All shared data is ONE JSON file in a separate PRIVATE repository, `DannyGelman95/ID-Projects-Data` (branch `main`):
 
 ```json
-{ "workdesk": {…}, "taskana": {…}, "hr": {…}, "kb": {…} }
+{ "workdesk": {…}, "taskana": {…}, "hr": {…}, "kb": {…}, "expenses": {…} }
 ```
 Each application owns one section (`shared/datafile.js`). A save re-reads the newest file, checks the section is
 still the version it was based on (otherwise it merges, as before), swaps its section in and commits. Every save is a
@@ -37,8 +37,17 @@ Only these four can sign in (`pilot` in `config.js`); add a person there and in 
 Topics and articles are added, edited and removed in the page itself (founders, Operations and HR admins edit;
 everyone with access reads). Content is the `kb` section of the data file.
 
+## Business Expenses (`expenses/`)
+The company's own expenses (not employees' expense claims, which stay in WorkDesk), in Hebrew. Founders, Operations and
+Finance have access by default; change it per person under Management → People → Portal access.
+- `rules.js`: the Israeli recognition rules as data: yearly amounts, VAT, allocation-number thresholds, depreciation, categories
+  and filling instructions. **Review it once a year** and update `CHECKED` and `YEARS`.
+- `calc.js`: applies the rules; `node expenses/calc.test.js` checks it. `store.js`: storage. `app.js`: the page.
+- Entries are the `expenses` section of the data file. Receipts are files in the data repository: `receipts/<year>/…`.
+- The report is for the accountant. It is not an official form and not tax advice.
+
 ## Layout
-`index.html` (portal + WorkDesk) · `taskana/` · `hr/` · `kb/` · `shared/` · `workdesk/` · `icons/` · `vendor/` · `config.js`
+`index.html` (portal + WorkDesk) · `taskana/` · `hr/` · `kb/` · `expenses/` · `shared/` · `workdesk/` · `icons/` · `vendor/` · `config.js`
 
 ## Hosting on GitHub Pages
 `.github/workflows/pages.yml` publishes this folder on every push to `main`.

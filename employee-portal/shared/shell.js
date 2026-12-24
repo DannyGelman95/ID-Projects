@@ -35,6 +35,7 @@
     tk: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="16.5" y="4" width="4" height="13" rx="1.5"/>',
     kb: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M9 11h4M11 9v4"/>',
     hr: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.5 6-5.5s5.5 1.9 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17.5 14.3c2 .4 3.1 2 3.5 4.7"/>',
+    ex: '<path d="M5 3.5h14v17l-2.4-1.6-2.3 1.6-2.3-1.6-2.3 1.6-2.3-1.6L5 20.5z"/><path d="M8.5 8.5h7M8.5 12.5h7"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M4.6 7.4l2.2 1.3M17.2 15.3l2.2 1.3M4.6 16.6l2.2-1.3M17.2 8.7l2.2-1.3"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.2L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4.2L20 15M20 20v-5h-5"/>',
     out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
@@ -46,12 +47,13 @@
     { id: "wd", c: "#8FA2FF", en: "WorkDesk", he: "WorkDesk", url: "index.html#/workdesk", key: "workdesk" },
     { id: "tk", c: "#8FA2FF", en: "Taskana", he: "Taskana", url: "taskana/index.html", key: "taskana" },
     { id: "kb", c: "#8FA2FF", en: "Knowledge Base", he: "מאגר ידע", url: "kb/index.html", key: "kb" },
-    { id: "hr", c: "#8FA2FF", en: "Human Resources", he: "משאבי אנוש", url: "hr/index.html", key: "hr" }
+    { id: "hr", c: "#8FA2FF", en: "Human Resources", he: "משאבי אנוש", url: "hr/index.html", key: "hr" },
+    { id: "ex", c: "#8FA2FF", en: "Business Expenses", he: "הוצאות העסק", url: "expenses/index.html", key: "expenses" }
   ];
   function here() {
     var p = location.pathname;
     if (/\/taskana\//.test(p)) return "tk"; if (/\/kb\//.test(p)) return "kb";
-    if (/\/hr\//.test(p)) return "hr";
+    if (/\/hr\//.test(p)) return "hr"; if (/\/expenses\//.test(p)) return "ex";
     return /^#\/workdesk/.test(location.hash) ? "wd" : "home";
   }
   function allowed(a, acc) { if (!a.key) return true; var v = acc[a.key]; return v === true || (v && v !== "none"); }

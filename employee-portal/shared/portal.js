@@ -102,20 +102,20 @@ var IDPortal = (function () {
   var DEFAULT_HR = { CEO: "Admin", OPS: "Admin", EXT: "none" };
   var DEFAULT_TASKANA = { CEO: "Admin", OPS: "Admin", PM: "Manager", TL: "Manager", SEN: "Member", EMP: "Member", EXT: "External", FIN: "Viewer", VIEW: "Viewer" };
   function defaultAccess(role) {
-    return { workdesk: true, taskana: DEFAULT_TASKANA[role] || "Viewer", kb: role !== "EXT" && role !== "VIEW", hr: DEFAULT_HR[role] || "Member" };
+    return { workdesk: true, taskana: DEFAULT_TASKANA[role] || "Viewer", kb: role !== "EXT" && role !== "VIEW", hr: DEFAULT_HR[role] || "Member", expenses: role === "CEO" || role === "OPS" || role === "FIN" };
   }
-  /* { workdesk: bool, taskana: "Admin"…"Viewer" | "none", kb: bool, hr: "Admin" | "Member" | "none",
- } */
+  /* { workdesk: bool, taskana: "Admin"…"Viewer" | "none", kb: bool, hr: "Admin" | "Member" | "none", expenses: bool } */
   function access(u) {
-    if (!u) return { workdesk: false, taskana: "none", kb: false, hr: "none" };
+    if (!u) return { workdesk: false, taskana: "none", kb: false, hr: "none", expenses: false };
     var d = defaultAccess(u.role), a = u.access || {};
     var out = {
       workdesk: a.workdesk == null ? d.workdesk : !!a.workdesk,
       taskana: a.taskana == null ? d.taskana : (TASKANA_ROLES.indexOf(a.taskana) >= 0 ? a.taskana : "none"),
       kb: a.kb == null ? d.kb : !!a.kb,
-      hr: a.hr == null ? d.hr : (HR_ROLES.indexOf(a.hr) >= 0 ? a.hr : "none")
+      hr: a.hr == null ? d.hr : (HR_ROLES.indexOf(a.hr) >= 0 ? a.hr : "none"),
+      expenses: a.expenses == null ? d.expenses : !!a.expenses
     };
-    if (!u.isActive || u.pendingActivation) { out.workdesk = false; out.taskana = "none"; out.kb = false; out.hr = "none"; }
+    if (!u.isActive || u.pendingActivation) { out.workdesk = false; out.taskana = "none"; out.kb = false; out.hr = "none"; out.expenses = false; }
     return out;
   }
 
@@ -154,9 +154,9 @@ var IDPortal = (function () {
     var u = sessionUser(), a = access(u), ok = !!u && (app === "taskana" || app === "hr" ? a[app] !== "none" : !!a[app]);
     var mobile = ok && opts.desktopOnly && isMobileDevice();
     if (ok && !mobile) return u;
-    var en = { workdesk: "WorkDesk", taskana: "Taskana", kb: "the Knowledge Base", hr: "Human Resources" }[app];
-    var he = { workdesk: "ל-WorkDesk", taskana: "ל-Taskana", kb: "למאגר הידע", hr: "למשאבי אנוש" }[app];
-    var heIn = { workdesk: "ב-WorkDesk", taskana: "ב-Taskana", kb: "במאגר הידע", hr: "במשאבי אנוש" }[app];
+    var en = { workdesk: "WorkDesk", taskana: "Taskana", kb: "the Knowledge Base", hr: "Human Resources", expenses: "Business Expenses" }[app];
+    var he = { workdesk: "ל-WorkDesk", taskana: "ל-Taskana", kb: "למאגר הידע", hr: "למשאבי אנוש", expenses: "להוצאות העסק" }[app];
+    var heIn = { workdesk: "ב-WorkDesk", taskana: "ב-Taskana", kb: "במאגר הידע", hr: "במשאבי אנוש", expenses: "בהוצאות העסק" }[app];
     var title = mobile ? t(en + " is for computers", "מיועד למחשבים")
       : !u ? t("Sign in to the Employee Portal first", "יש להתחבר קודם לפורטל העובדים")
       : t("No access to " + en, "אין לך גישה " + he);
