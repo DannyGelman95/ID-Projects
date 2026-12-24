@@ -1,22 +1,41 @@
 # I&D Projects — Employee Portal
 
-The employee portal (sign-in, home, WorkDesk, Taskana, HR, Handbook, Knowledge Base) in the I&D Projects brand:
-cobalt `#2B4BF2`, coral `#FF6B4A`, night `#0E1222`, Rubik (headings) and Heebo (body, Hebrew included), "I&D" tile logo.
-It is a static site: open it from any web server, no build step. English and Hebrew (RTL), light and dark.
+WorkDesk (time & work), Taskana (tasks), Human Resources and the Knowledge Base, in the I&D Projects brand
+(cobalt `#2B4BF2`, coral `#FF6B4A`, night `#0E1222`; Rubik + Heebo; "I&D" tile logo). Static site, no build step.
+English and Hebrew (RTL), light and dark.
 
-## Run locally
-```bash
-python3 -m http.server 8765   # from this folder, then open http://localhost:8765/
+## The data: `ID-Projects-Data.json`
+All shared data is ONE JSON file in this repository, on the branch `portal-data` (created on first use):
+
+```json
+{ "workdesk": {…}, "taskana": {…}, "hr": {…}, "kb": {…} }
 ```
-Demo sign-in (see `config.js`): `danny.gelman@idprojects.example` (or `inon.kanner@…`, `daniel.barak@…`), password `IDWorkdesk1`; you choose a new password on first sign-in.
+Each application owns one section (`shared/datafile.js`). A save re-reads the newest file, checks the section is
+still the version it was based on (otherwise it merges, as before), swaps its section in and commits. Every save is a
+commit, so the Git history is the backup.
 
-## Team
-Inon Kanner — CEO & Founder · Danny Gelman — Co-CEO & Founder (equal partners) · Daniel Barak — first employee.
+Settings are in `config.js`: `storage: "github"`, `github: {owner, repo}`, `dataFile`, `dataBranch`.
+**The repository must be private** — the file holds everyone's records and password hashes.
 
-## Before real use — placeholders to replace
-- `config.js`: `@idprojects.example` is a placeholder domain; set the real company domain, set `demoData:false`, and choose where data is stored (`storage`, GitHub owner/repo).
-- Company legal name, address, phone and website for work-order PDFs (`ID_CO` in `index.html`) are empty on purpose.
-- Handbook screenshots are not bundled (missing images are hidden). Knowledge Base policy and training articles were inherited from the previous version and need review.
+### First start (once)
+1. Serve this folder (GitHub Pages, any static host, or `python3 -m http.server`) and open `index.html`.
+2. The portal asks for a GitHub token (once per device): fine-grained token, only this repository, **Contents: Read and write**.
+3. First person: choose "Start with the I&D Projects team", sign in with the first-time password `IDWorkdesk1`
+   (set in `config.js`) and choose your own password. Everyone else does the same with their own account.
+
+## People
+| Account | Title | Access |
+|---|---|---|
+| inon.kanner@id-projects.com | CEO / Founder | CEO role — identical to Danny |
+| danny.gelman@id-projects.com | CEO / Founder | CEO role — identical to Inon |
+| office@id-projects.com | Operations | Operations role |
+| daniel.barak@id-projects.com | HR Manager | Employee role + HR admin |
+
+Only these four can sign in (`pilot` in `config.js`); add a person there and in Management → People.
+
+## Knowledge Base
+Topics and articles are added, edited and removed in the page itself (founders, Operations and HR admins edit;
+everyone with access reads). Content is the `kb` section of the data file.
 
 ## Layout
-`index.html` (portal + WorkDesk) · `taskana/` · `hr/` · `handbook/` · `kb/` · `shared/` (shell, design.css, fonts) · `icons/` · `vendor/`
+`index.html` (portal + WorkDesk) · `taskana/` · `hr/` · `kb/` · `shared/` · `workdesk/` · `icons/` · `vendor/` · `config.js`

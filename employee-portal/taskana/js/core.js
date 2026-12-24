@@ -11,7 +11,7 @@ var CONFIG_KEY = "idp-taskana-config";
 var CONFIG = (function () {
   var base = window.TASKANA_CONFIG || {}, o = null;
   try { o = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null"); } catch (e) {}
-  var c = { domain: base.domain || "@idprojects.example", storage: base.storage || "", entra: Object.assign({ clientId: "", tenantId: "" }, base.entra),
+  var c = { domain: base.domain || "@id-projects.com", storage: base.storage || "", entra: Object.assign({ clientId: "", tenantId: "" }, base.entra),
     github: Object.assign({ owner: "", repo: "", branch: "taskana-data", path: "taskana" }, base.github),
     onedrive: Object.assign({ folderLink: "", folderName: "Taskana", fileName: "taskana-data.json" }, base.onedrive), override: false };
   if (o && typeof o === "object") {
@@ -60,7 +60,7 @@ var DOC_TYPES = ["User Manual", "Operator Manual", "Maintenance Manual", "Online
 var PROJECT_STATUSES = ["Active", "On Hold", "Completed", "Archived"];
 var ROLES = ["Admin", "Manager", "Member", "External", "Viewer"];
 var EMPLOYMENT = ["Employee", "Outsourced"];
-var DEPARTMENTS = ["Management", "Delivery", "Engineering", "Office & HR", "Marketing", "Finance"];
+var DEPARTMENTS = ["Management", "Operations", "HR", "Delivery", "Engineering", "Marketing", "Finance"];
 var RECURRENCES = ["", "Weekly", "Every 2 weeks", "Monthly"];
 var LINK_TYPES = ["blocks", "is blocked by", "relates to"];
 var LINK_INVERSE = { "blocks": "is blocked by", "is blocked by": "blocks", "relates to": "relates to" };

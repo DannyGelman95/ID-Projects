@@ -97,29 +97,10 @@ var GITHUB = {
       throw e;
     });
   },
-  read: function () {
-    return ghFetch("GET", ghPath() + "?ref=" + encodeURIComponent(CONFIG.github.branch)).then(function (res) {
-      if (res.status === 404) return null;
-      if (!res.ok) return httpError(res).then(function (e) { throw e; });
-      return res.json().then(function (m) {
-        if (m.encoding === "base64" && m.content) return { text: b64ToUtf8(m.content), etag: m.sha };
-        /* over 1 MB the contents API leaves the content out: fetch the blob itself */
-        return ghFetch("GET", ghRepo() + "/git/blobs/" + m.sha, null, "application/vnd.github.raw+json").then(function (r2) {
-          if (!r2.ok) return httpError(r2).then(function (e) { throw e; });
-          return r2.text().then(function (t) { return { text: t, etag: m.sha }; });
-        });
-      });
-    });
-  },
-  write: function (text, sha) {
-    var body = { message: "HR: data saved" + (ME && ME.fullName ? " by " + ME.fullName : ""), content: utf8ToB64(text), branch: CONFIG.github.branch };
-    if (sha) body.sha = sha;
-    return ghFetch("PUT", ghPath(), body).then(function (res) {
-      if (res.ok) return res.json().then(function (r) { return { etag: r.content.sha }; });
-      if (res.status === 409 || res.status === 422) return { conflict: true };
-      return httpError(res).then(function (e) { throw e; });
-    });
-  }
+  /* one shared file, one section per application (shared/datafile.js) */
+  df: function () { return IDData.make("hr", { fetch: ghFetch, repo: ghRepo(), branch: CONFIG.github.branch, file: ((typeof PORTAL_CONFIG !== "undefined" && PORTAL_CONFIG.dataFile) || "ID-Projects-Data.json"), httpError: httpError, message: function () { return "HR: data saved" + (ME && ME.fullName ? " by " + ME.fullName : ""); } }); },
+  read: function () { return GITHUB.df().read(); },
+  write: function (text, etag) { return GITHUB.df().write(text, etag); }
 };
 
 /* =================== OneDrive =================== */

@@ -9,9 +9,10 @@
 /* id, full name, company email, job title, department, Taskana role, reports to, employment
    (Inon and Danny are equal partners; Daniel is the first employee) */
 var TEAM = [
-  ["u-inon",   "Inon Kanner",  "inon.kanner@idprojects.example",  "CEO & Founder",    "Management", "Admin",  null],
-  ["u-danny",  "Danny Gelman", "danny.gelman@idprojects.example", "Co-CEO & Founder", "Management", "Admin",  null],
-  ["u-daniel", "Daniel Barak", "daniel.barak@idprojects.example", "Team member",       "Delivery",   "Member", "u-danny"]
+  ["u-inon",   "Inon Kanner",  "inon.kanner@id-projects.com",  "CEO / Founder", "Management", "Admin",  null],
+  ["u-danny",  "Danny Gelman", "danny.gelman@id-projects.com", "CEO / Founder", "Management", "Admin",  null],
+  ["u-office", "Office",       "office@id-projects.com",       "Operations",    "Operations", "Admin",  "u-inon"],
+  ["u-daniel", "Daniel Barak", "daniel.barak@id-projects.com", "HR Manager",    "HR",         "Member", "u-danny"]
 ];
 function emailFor(name) { var r = TEAM.filter(function (x) { return x[1] === name; })[0]; return r ? r[2] : name.toLowerCase().replace(/[^a-z]+/g, ".").replace(/^\.|\.$/g, "") + DOMAIN; }
 function teamUsers() {
@@ -57,7 +58,7 @@ function addDemo(d) {
   /* people: the roster ids, or whoever is active when the roster has changed */
   var active = d.users.filter(function (u) { return u.isActive; });
   var spare = 0;
-  var ALIAS = { "u-tamir": "u-inon", "u-kfir": "u-danny", "u-ranit": "u-inon", "u-reuben": "u-danny", "u-niv": "u-inon", "u-office": "u-danny" };
+  var ALIAS = { "u-tamir": "u-inon", "u-kfir": "u-danny", "u-ranit": "u-inon", "u-reuben": "u-danny", "u-niv": "u-inon" };
   /* a person from the old demo cast maps onto one of the three real people: managers to a founder, everyone else to Daniel */
   var who = function (id) { if (!id) return null; var u = byId(d.users, id); if (u && u.isActive) return id; var a = byId(d.users, ALIAS[id] || "u-daniel"); if (a && a.isActive) return a.id; return active.length ? active[spare++ % active.length].id : null; };
 

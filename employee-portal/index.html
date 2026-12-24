@@ -33,6 +33,7 @@
      (config.js decides where the data lives: this browser, GitHub or OneDrive) -->
 <script src="config.js"></script>
 <script src="shared/portal.js"></script>
+<script src="shared/datafile.js"></script>
 <script src="shared/shell.js?v=1"></script>
 <script>IDPortal.applyLang();</script>
 <script src="vendor/msal-browser.min.js"></script>
@@ -17561,9 +17562,9 @@ var ROLES = [
   { code: "SEN",  name: "Senior Employee",     desc: "As Employee, plus sees the people and budgets of the projects they are assigned to." },
   { code: "TL",   name: "Team Lead",           desc: "As Senior Employee, plus approves time, leave and expenses for their team and assigns people to projects." },
   { code: "PM",   name: "Project Manager",     desc: "As Team Lead, plus owns projects, work orders, budgets and assignments." },
-  { code: "OPS",  name: "Operations Manager",  desc: "As Project Manager across all clients. Manages master lists, employees, roles and settings." },
+  { code: "OPS",  name: "Operations",  desc: "As Project Manager across all clients. Manages master lists, employees, roles and settings." },
   { code: "FIN",  name: "Finance",             desc: "Read-only across budgets, expenses, work orders and exports. Cannot approve time." },
-  { code: "CEO",  name: "CEO / Owner",         desc: "Full access, including role assignment, deletion, audit log and company settings." },
+  { code: "CEO",  name: "CEO / Founder",       desc: "Full access, including role assignment, deletion, audit log and company settings." },
   { code: "EXT",  name: "External Contractor", desc: "Reports time only against explicitly assigned work orders. No budgets, Library or Dashboard." },
   { code: "VIEW", name: "Viewer",              desc: "Read-only dashboard access for a named stakeholder. No reporting rights." }
 ];
@@ -17660,7 +17661,7 @@ function validateBackup(obj) {
 /* ================= seed data ================= */
 function mkUser(id, name, nameHe, role, title, dept, teamId, managerId, active) {
   return {
-    id: id, email: name.toLowerCase().replace(/[^a-z]+/g, ".").replace(/^\.|\.$/g, "") + "@idprojects.example",
+    id: id, email: name.toLowerCase().replace(/[^a-z]+/g, ".").replace(/^\.|\.$/g, "") + "@id-projects.com",
     fullName: name, fullNameHe: nameHe, role: role, jobTitle: title, department: dept,
     teamId: teamId, managerId: managerId, startDate: "2024-01-01",
     weeklyHours: 42, dailyHours: 9, employmentType: role === "EXT" ? "contractor" : "full-time",
@@ -19692,7 +19693,7 @@ function STable(p) {
    ones the specification requires of the real implementation.
    ===================================================================== */
 
-var DOMAIN = "@idprojects.example";
+var DOMAIN = "@id-projects.com";
 var PW_RULE = function (p) {
   if (!p || p.length < 12) return "Minimum 12 characters.";
   if (!/[A-Z]/.test(p)) return "Must include an upper case letter.";
@@ -19718,7 +19719,7 @@ function AuthLogo(p) {
     h("b", null, "I&D Projects"),
     h("span", null, "Team workspace"),
     h("div", { style: { marginTop: 8, fontWeight: 700, fontSize: 20, letterSpacing: ".02em" } }, "Employee Portal"),
-    h("div", { className: "cap", style: { textAlign: "center" } }, "WorkDesk · Taskana · Handbook · Knowledge Base"),
+    h("div", { className: "cap", style: { textAlign: "center" } }, "WorkDesk · Taskana · Knowledge Base · HR"),
     p.sub ? h("div", { className: "cap" }, p.sub) : null);
 }
 
@@ -19945,7 +19946,7 @@ function SignUp(p) {
           h("input", { type: "checkbox", checked: st.accepted, onChange: function (e) { up("accepted", e.target.checked); }, style: { marginTop: 4 } }),
           h("span", { style: { fontSize: 13 } }, "I accept the I&D Projects internal usage policy. I understand that time, expenses and approvals recorded here are auditable company records.")),
         st.errs.accepted ? h("div", { className: "errmsg" }, h(Icon, { n: "warn", size: 14 }), st.errs.accepted) : null,
-        h("div", { className: "banner amber" }, "The account is created immediately but held in Pending activation until an Operations Manager or the CEO approves it.")
+        h("div", { className: "banner amber" }, "The account is created immediately but held in Pending activation until Operations or the CEO approves it.")
       ) : null,
 
       h("div", { className: "row", style: { justifyContent: "space-between", marginTop: 14 } },
@@ -20013,7 +20014,7 @@ function PendingActivation(p) {
       h(AuthLogo, { sub: "Activation pending" }),
       h("div", { className: "banner amber", style: { marginBottom: 12 } }, h(Icon, { n: "pending", size: 15 }), "Your account is awaiting activation."),
       h("p", { style: { fontSize: 13.5, color: C.muted, marginTop: 0 } },
-        "An Operations Manager or the CEO will confirm your role, assign you to a team and to your initial projects, and activate the account. You will receive an email when that is done."),
+        "Operations or the CEO will confirm your role, assign you to a team and to your initial projects, and activate the account. You will receive an email when that is done."),
       h("div", { className: "panel pad col", style: { gap: 3, background: C.wash, marginBottom: 12 } },
         h("div", { className: "row" }, h("span", { className: "cap", style: { width: 110 } }, "Name"), h("b", null, p.user.fullName)),
         h("div", { className: "row" }, h("span", { className: "cap", style: { width: 110 } }, "Email"), h(EmailCopy, { value: p.user.email })),
@@ -23576,7 +23577,7 @@ function TeamEditor(p) {
           return h("button", { key: c, type: "button", className: "swatchbtn" + (f.color === c ? " on" : ""), style: { background: c }, "aria-label": "Colour " + c, "aria-pressed": f.color === c ? "true" : "false", onClick: function () { up("color", c); } });
         }))),
       h("div", { className: "grid3" },
-        h(Inp, { label: "Team email or channel (optional)", value: f.contact, placeholder: "docs-north@idprojects.example", onChange: function (e) { up("contact", e.target.value); } }),
+        h(Inp, { label: "Team email or channel (optional)", value: f.contact, placeholder: "docs-north@id-projects.com", onChange: function (e) { up("contact", e.target.value); } }),
         h(Inp, { label: "Team phone (optional)", type: "tel", dir: "ltr", value: f.phone, placeholder: "04-000 0000", onChange: function (e) { up("phone", e.target.value); } }),
         h(Inp, { label: "Location (optional)", value: f.location, placeholder: "e.g. Haifa office", onChange: function (e) { up("location", e.target.value); } })),
       h(Picker, {
@@ -25397,8 +25398,7 @@ function MobileApp(p) {
         acc.taskana !== "none" ? { k: "tasks", icon: "tasks", label: "My tasks in Taskana", href: "taskana/index.html#/my" } : null,
         acc.taskana !== "none" ? { k: "library", icon: "library", label: "Library in Taskana", href: "taskana/index.html#/library" } : null,
         acc.kb ? { k: "kb", icon: "book", label: "Knowledge Base", href: "kb/index.html" } : null,
-        acc.hr !== "none" ? { k: "hr", icon: "user", label: "Human Resources", href: "hr/index.html" } : null,
-        acc.handbook ? { k: "help", icon: "help", label: "Help — the Handbook", href: "handbook/index.html#workdesk" } : null]),
+        acc.hr !== "none" ? { k: "hr", icon: "user", label: "Human Resources", href: "hr/index.html" } : null]),
       h("section", { className: "mgroup" }, h("h5", null, "Settings"),
         h("div", { className: "mlist" },
           h("div", { className: "mlink static" },
@@ -25926,7 +25926,6 @@ function App() {
       h("button", { className: "iconbtn", title: "System administration", "aria-label": "System administration", onClick: function () { setAdmin(true); } }, h(Icon, { n: "settings" })),
       h(LangSwitch, null),
       portalAccess.kb ? h("a", { className: "iconbtn", style: { textDecoration: "none" }, href: "kb/index.html", target: "_blank", rel: "noopener", title: "Knowledge Base — onboarding, company rules and training", "aria-label": "Open the Employee Knowledge Base" }, h(Icon, { n: "book" })) : null,
-      portalAccess.handbook ? h("a", { className: "iconbtn", style: { textDecoration: "none" }, href: "handbook/index.html#workdesk", target: "_blank", rel: "noopener", title: "Help — open the Handbook", "aria-label": "Help — open the Handbook" }, h(Icon, { n: "help" })) : null,
       h("button", { className: "who iconbtn", style: { minWidth: 0, padding: "0 8px", gap: 9 }, onClick: function () { setProfile(true); }, title: "My profile" },
         h("span", { className: "avatar", style: user.photoUrl ? { backgroundImage: "url(" + user.photoUrl + ")", backgroundSize: "cover" } : null }, user.photoUrl ? "" : initialsOf(user.fullName)),
         h("span", { className: "nm col", style: { alignItems: "center", gap: 0 } },

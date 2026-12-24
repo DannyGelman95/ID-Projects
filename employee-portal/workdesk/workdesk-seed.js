@@ -12,12 +12,15 @@
 /* id, full name, Hebrew name, email, role, job title, department, team, reports to
    Inon and Danny are equal partners: both founders, both CEO. Daniel is the first employee. */
 var WD_TEAM = [
-  ["u-inon",   "Inon Kanner",  "ינון כנר",  "inon.kanner@idprojects.example",  "CEO", "CEO & Founder",    "Management", null,            null],
-  ["u-danny",  "Danny Gelman", "דני גלמן",  "danny.gelman@idprojects.example", "CEO", "Co-CEO & Founder", "Management", null,            null],
-  ["u-daniel", "Daniel Barak", "דניאל ברק", "daniel.barak@idprojects.example", "EMP", "Team member",       "Delivery",   "team-delivery", "u-danny"]
+  /* id, English name, Hebrew name, email, WorkDesk role, job title, department, team, manager.
+     The two founders are equal partners with identical (CEO) permissions. */
+  ["u-inon",   "Inon Kanner",  "ינון כנר",  "inon.kanner@id-projects.com",  "CEO", "CEO / Founder",  "Management", "team-idp", null],
+  ["u-danny",  "Danny Gelman", "דני גלמן",  "danny.gelman@id-projects.com", "CEO", "CEO / Founder",  "Management", "team-idp", null],
+  ["u-office", "Office",       "משרד",      "office@id-projects.com",       "OPS", "Operations",     "Operations", "team-idp", "u-inon"],
+  ["u-daniel", "Daniel Barak", "דניאל ברק", "daniel.barak@id-projects.com", "EMP", "HR Manager",     "HR",         "team-idp", "u-danny"]
 ];
 var WD_TEAMS = [
-  ["team-delivery", "Delivery", "u-danny", "Delivery", "#2B4BF2", "DEL"]
+  ["team-idp", "I&D Projects", "u-danny", "Management", "#2B4BF2", "IDP"]
 ];
 
 /* config.js → pilot: a new data file starts with the pilot people only */
@@ -30,8 +33,9 @@ function wdTeamUsers() {
     var u = mkUser(r[0], r[1], r[2], r[4], r[5], r[6], r[7], r[8], true);
     u.email = r[3];
     u.employmentType = r[4] === "EXT" ? "contractor" : "full-time";
-    u.startDate = "2024-01-01";
-    /* portal access: the role's defaults. Both founders (CEO) are Taskana and HR admins. */
+    /* portal access: the role's defaults (CEO: Taskana and HR admin). Daniel runs HR, so HR admin too. */
+    if (r[0] === "u-daniel") u.access = { hr: "Admin" };
+    if (r[0] === "u-office") u.employmentType = "full-time";
     return u;
   });
 }
@@ -88,7 +92,7 @@ function addDemo(db) {
   var T = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d2s(d); };
   var active = db.users.filter(function (u) { return u.isActive; });
   var spare = 0;
-  var ALIAS = { "u-tamir": "u-inon", "u-kfir": "u-danny", "u-ranit": "u-inon", "u-reuben": "u-danny", "u-niv": "u-inon", "u-office": "u-danny" };
+  var ALIAS = { "u-tamir": "u-inon", "u-kfir": "u-danny", "u-ranit": "u-inon", "u-reuben": "u-danny", "u-niv": "u-inon" };
   /* a person from the old demo cast maps onto one of the three real people: managers to a founder, everyone else to Daniel */
   var who = function (id) { var u = byId(db.users, id); if (u && u.isActive) return id; var a = byId(db.users, ALIAS[id] || "u-daniel"); if (a && a.isActive) return a.id; return active.length ? active[spare++ % active.length].id : null; };
   var D = function (o) { o.demo = true; return o; };

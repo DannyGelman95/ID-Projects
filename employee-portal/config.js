@@ -13,27 +13,28 @@
    entra     fill in clientId and sign-in goes through Microsoft Entra ID;
              leave it empty for email + demo password (IDWorkdesk1).
 
-   Setting it up: the administrator section of install/index.html.
+   Everything is stored in ONE file: ID-Projects-Data.json (see shared/datafile.js).
    ===================================================================== */
+var PORTAL_CONFIG_BRANCH = "portal-data";   // keep equal to dataBranch below
 var PORTAL_CONFIG = {
-  /* PLACEHOLDER: replace with the real company email domain before anyone signs in. */
-  domain: "@idprojects.example",
+  domain: "@id-projects.com",
 
   /* Pilot: only these people can sign in to the portal (WorkDesk, Taskana,
      the Handbook, the Knowledge Base, HR). Everyone else sees
      "The portal is in a closed pilot". Empty the list to open the portal to
      everyone at the domain. */
   pilot: [
-    "inon.kanner@idprojects.example",   // Inon Kanner — CEO & Founder
-    "danny.gelman@idprojects.example",  // Danny Gelman — Co-CEO & Founder (Inon and Danny are equal partners)
-    "daniel.barak@idprojects.example"   // Daniel Barak — first employee
+    "inon.kanner@id-projects.com",    // Inon Kanner — CEO / Founder
+    "danny.gelman@id-projects.com",   // Danny Gelman — CEO / Founder (equal partners, identical permissions)
+    "office@id-projects.com",         // Office — Operations
+    "daniel.barak@id-projects.com"    // Daniel Barak — HR Manager
   ],
 
   /* true: the portal also fills itself with made-up clients, projects, tasks and
      HR posts, so there is something to look at. Set it to false for real use: a
      new data file then starts with only the people above, and the "demo data"
      buttons are hidden. */
-  demoData: true,
+  demoData: false,
 
   /* Sign-in: "password" = company email and a personal password (no
      Microsoft button). Everyone starts with the first-time password
@@ -42,16 +43,21 @@ var PORTAL_CONFIG = {
   signIn: "password",
   passwordDays: 90,
 
-  /* "local" keeps the data in each person's own browser (a preview). For the three of
-     you to share one set of data, create a PRIVATE GitHub repository for it, fill in
-     github below, and change this to "github". */
-  storage: "local",
+  /* Where the shared data lives. "github": ONE file, ID-Projects-Data.json, in the repository
+     below (on the data branch), written through GitHub's API. Each person pastes a GitHub
+     access token once per device (it stays in that browser). "local" keeps the data in
+     each person's own browser only (a preview). */
+  storage: "github",
 
-  /* the data lives in a PRIVATE repository, apart from any public website */
+  /* The repository that holds the portal AND its data file. It must be PRIVATE:
+     the data file contains everyone's records and password hashes. */
   github: {
-    owner: "",                    // e.g. the GitHub account or organisation that owns the data repository
-    repo: ""                      // e.g. "id-projects-data"
+    owner: "DannyGelman95",
+    repo: "ID-Projects"
   },
+  /* the data file and the branch it is committed on (created on first use) */
+  dataFile: "ID-Projects-Data.json",
+  dataBranch: PORTAL_CONFIG_BRANCH,
 
   entra: {
     clientId: "",                 // Application (client) ID — one app registration for the whole portal
@@ -59,24 +65,24 @@ var PORTAL_CONFIG = {
   },
 
   workdesk: {
-    branch: "workdesk-data",      // GitHub: created on first use; every save is a commit on this branch
-    path: "workdesk",             // GitHub: folder for workdesk-data.json
+    branch: PORTAL_CONFIG_BRANCH,
+    path: "",
     folderLink: "",               // OneDrive: sharing link to the WorkDesk folder ("People in I&D Projects", Can edit)
     folderName: "WorkDesk",
     fileName: "workdesk-data.json"
   },
 
   taskana: {
-    branch: "taskana-data",
-    path: "taskana",
+    branch: PORTAL_CONFIG_BRANCH,
+    path: "",
     folderLink: "",               // OneDrive: sharing link to the Taskana folder
     folderName: "Taskana",
     fileName: "taskana-data.json"
   },
 
   hr: {
-    branch: "hr-data",
-    path: "hr",
+    branch: PORTAL_CONFIG_BRANCH,
+    path: "",
     folderLink: "",               // OneDrive: sharing link to the HR folder
     folderName: "HR",
     fileName: "hr-data.json"
@@ -108,5 +114,3 @@ var HR_CONFIG = {
   onedrive: { folderLink: PORTAL_CONFIG.hr.folderLink, folderName: PORTAL_CONFIG.hr.folderName, fileName: PORTAL_CONFIG.hr.fileName }
 };
 
-/* design preview: run on this browser's own demo data */
-try { if (!localStorage.getItem("idp-workdesk-config")) localStorage.setItem("idp-workdesk-config", JSON.stringify({ storage: "local" })); if (!localStorage.getItem("idp-taskana-config")) localStorage.setItem("idp-taskana-config", JSON.stringify({ storage: "local" })); } catch (e) {}

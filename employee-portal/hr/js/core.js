@@ -18,7 +18,7 @@ var CONFIG = (function () {
   try { o = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null"); } catch (e) {}
   /* the portal's connection settings (chosen on its sign-in screen) apply here too, unless HR has its own */
   try { wd = JSON.parse(localStorage.getItem(WD_CONFIG_KEY) || "null"); } catch (e) {}
-  var c = { domain: base.domain || "@idprojects.example", storage: base.storage || "", entra: Object.assign({ clientId: "", tenantId: "" }, base.entra),
+  var c = { domain: base.domain || "@id-projects.com", storage: base.storage || "", entra: Object.assign({ clientId: "", tenantId: "" }, base.entra),
     github: Object.assign({ owner: "", repo: "", branch: "hr-data", path: "hr" }, base.github),
     onedrive: Object.assign({ folderLink: "", folderName: "HR", fileName: "hr-data.json" }, base.onedrive), override: false };
   if (o && typeof o === "object") {

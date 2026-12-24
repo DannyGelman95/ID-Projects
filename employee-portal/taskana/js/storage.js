@@ -184,38 +184,11 @@ var GITHUB = {
       throw e;
     });
   },
-  read: function () {
-    var g = CONFIG.github;
-    return ghFetch("GET", ghPath(CONFIG.onedrive.fileName) + "?ref=" + encodeURIComponent(g.branch)).then(function (res) {
-      if (res.status === 404) return null;
-      if (!res.ok) return httpError(res).then(function (e) { throw e; });
-      return res.json().then(function (m) {
-        Store.size = m.size;
-        if (m.encoding === "base64" && m.content) return { text: b64ToUtf8(m.content), etag: m.sha };
-        /* over 1 MB the contents API leaves the content out: fetch the blob itself */
-        return ghFetch("GET", ghRepo() + "/git/blobs/" + m.sha, null, "application/vnd.github.raw+json").then(function (r2) {
-          if (!r2.ok) return httpError(r2).then(function (e) { throw e; });
-          return r2.text().then(function (t) { return { text: t, etag: m.sha }; });
-        });
-      });
-    });
-  },
-  version: function () {
-    return ghFetch("GET", ghPath(CONFIG.onedrive.fileName) + "?ref=" + encodeURIComponent(CONFIG.github.branch)).then(function (res) {
-      if (res.status === 404) return null;
-      if (!res.ok) return httpError(res).then(function (e) { throw e; });
-      return res.json().then(function (m) { return m.sha; });
-    });
-  },
-  write: function (text, sha) {
-    var body = { message: "Taskana: data saved" + (me().fullName ? " by " + me().fullName : ""), content: utf8ToB64(text), branch: CONFIG.github.branch };
-    if (sha) body.sha = sha;
-    return ghFetch("PUT", ghPath(CONFIG.onedrive.fileName), body).then(function (res) {
-      if (res.ok) return res.json().then(function (r) { return { etag: r.content.sha, size: r.content.size }; });
-      if (res.status === 409 || res.status === 422) return { conflict: true };   // the file moved on (sha no longer matches) or already exists
-      return httpError(res).then(function (e) { throw e; });
-    });
-  },
+  /* one shared file, one section per application (shared/datafile.js) */
+  df: function () { return IDData.make("taskana", { fetch: ghFetch, repo: ghRepo(), branch: CONFIG.github.branch, file: ((typeof PORTAL_CONFIG !== "undefined" && PORTAL_CONFIG.dataFile) || "ID-Projects-Data.json"), httpError: httpError, message: function () { return "Taskana: data saved" + (me().fullName ? " by " + me().fullName : ""); } }); },
+  read: function () { return GITHUB.df().read().then(function (r) { if (r) Store.size = r.size; return r; }); },
+  version: function () { return GITHUB.df().version(); },
+  write: function (text, etag) { return GITHUB.df().write(text, etag); },
   putFile: function (file, attId) {
     var rel = "attachments/" + attId + "-" + safeName(file.name);
     return fileToB64(file).then(function (b64) {

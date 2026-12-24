@@ -2,14 +2,13 @@
    I&D Projects Employee Portal — what every part of the portal shares.
 
    The portal is one application: the Employee Portal home (index.html,
-   which also runs WorkDesk), Taskana, the Handbook, the Knowledge Base,
-   HR and Defense News.
+   which also runs WorkDesk), Taskana, the Knowledge Base and HR.
    People sign in once, on the portal home. This file lets the other pages
    read that sign-in, the person's access to each app, the interface
    language (English / Hebrew) and the light / dark theme.
 
    Access per person lives in WorkDesk's People records (user.access), set
-   by an Operations Manager or the CEO under Management → People → Portal
+   by Operations or a founder under Management → People → Portal
    access. Without an explicit setting, access follows the WorkDesk role.
    ===================================================================== */
 "use strict";
@@ -103,22 +102,20 @@ var IDPortal = (function () {
   var DEFAULT_HR = { CEO: "Admin", OPS: "Admin", EXT: "none" };
   var DEFAULT_TASKANA = { CEO: "Admin", OPS: "Admin", PM: "Manager", TL: "Manager", SEN: "Member", EMP: "Member", EXT: "External", FIN: "Viewer", VIEW: "Viewer" };
   function defaultAccess(role) {
-    return { workdesk: true, taskana: DEFAULT_TASKANA[role] || "Viewer", handbook: true, kb: role !== "EXT" && role !== "VIEW", hr: DEFAULT_HR[role] || "Member" };
+    return { workdesk: true, taskana: DEFAULT_TASKANA[role] || "Viewer", kb: role !== "EXT" && role !== "VIEW", hr: DEFAULT_HR[role] || "Member" };
   }
-  /* { workdesk: bool, taskana: "Admin"…"Viewer" | "none", handbook: bool, kb: bool, hr: "Admin" | "Member" | "none",
-       news: bool (Defense News — everyone who is signed in and active) } */
+  /* { workdesk: bool, taskana: "Admin"…"Viewer" | "none", kb: bool, hr: "Admin" | "Member" | "none",
+ } */
   function access(u) {
-    if (!u) return { workdesk: false, taskana: "none", handbook: false, kb: false, hr: "none", news: false };
+    if (!u) return { workdesk: false, taskana: "none", kb: false, hr: "none" };
     var d = defaultAccess(u.role), a = u.access || {};
     var out = {
       workdesk: a.workdesk == null ? d.workdesk : !!a.workdesk,
       taskana: a.taskana == null ? d.taskana : (TASKANA_ROLES.indexOf(a.taskana) >= 0 ? a.taskana : "none"),
-      handbook: a.handbook == null ? d.handbook : !!a.handbook,
       kb: a.kb == null ? d.kb : !!a.kb,
-      hr: a.hr == null ? d.hr : (HR_ROLES.indexOf(a.hr) >= 0 ? a.hr : "none"),
-      news: true
+      hr: a.hr == null ? d.hr : (HR_ROLES.indexOf(a.hr) >= 0 ? a.hr : "none")
     };
-    if (!u.isActive || u.pendingActivation) { out.workdesk = false; out.taskana = "none"; out.kb = false; out.handbook = false; out.hr = "none"; out.news = false; }
+    if (!u.isActive || u.pendingActivation) { out.workdesk = false; out.taskana = "none"; out.kb = false; out.hr = "none"; }
     return out;
   }
 
@@ -157,9 +154,9 @@ var IDPortal = (function () {
     var u = sessionUser(), a = access(u), ok = !!u && (app === "taskana" || app === "hr" ? a[app] !== "none" : !!a[app]);
     var mobile = ok && opts.desktopOnly && isMobileDevice();
     if (ok && !mobile) return u;
-    var en = { workdesk: "WorkDesk", taskana: "Taskana", handbook: "the Handbook", kb: "the Knowledge Base", hr: "Human Resources", news: "News" }[app];
-    var he = { workdesk: "ל-WorkDesk", taskana: "ל-Taskana", handbook: "למדריך למשתמש", kb: "למאגר הידע", hr: "למשאבי אנוש", news: "לחדשות הביטחוניות" }[app];
-    var heIn = { workdesk: "ב-WorkDesk", taskana: "ב-Taskana", handbook: "במדריך למשתמש", kb: "במאגר הידע", hr: "במשאבי אנוש", news: "בחדשות הביטחוניות" }[app];
+    var en = { workdesk: "WorkDesk", taskana: "Taskana", kb: "the Knowledge Base", hr: "Human Resources" }[app];
+    var he = { workdesk: "ל-WorkDesk", taskana: "ל-Taskana", kb: "למאגר הידע", hr: "למשאבי אנוש" }[app];
+    var heIn = { workdesk: "ב-WorkDesk", taskana: "ב-Taskana", kb: "במאגר הידע", hr: "במשאבי אנוש" }[app];
     var title = mobile ? t(en + " is for computers", "מיועד למחשבים")
       : !u ? t("Sign in to the Employee Portal first", "יש להתחבר קודם לפורטל העובדים")
       : t("No access to " + en, "אין לך גישה " + he);
@@ -167,7 +164,7 @@ var IDPortal = (function () {
                          "אי אפשר להשתמש " + heIn + " בטלפון או בטאבלט. פתחו אותו מפורטל העובדים במחשב.")
       : !u ? t("Open the Employee Portal, sign in with your I&D Projects account, and choose " + en + " from the home page.",
                      "פתחו את פורטל העובדים, התחברו עם חשבון I&D Projects ובחרו " + heIn + " בדף הבית.")
-      : t("Your account (" + u.email + ") doesn't include " + en + ". Ask an Operations Manager or the CEO if you need it.",
+      : t("Your account (" + u.email + ") doesn't include " + en + ". Ask Operations or the CEO if you need it.",
           "החשבון שלך (" + u.email + ") לא כולל גישה " + he + ". אם צריך גישה, פנו למנהל/ת התפעול או למנכ\"ל.");
     var css = "position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:var(--gp-bg,#F0F1F7);font:15px/1.55 'Heebo',system-ui,sans-serif;color:#0E1222";
     if (theme() === "dark") css = css.replace("#F0F1F7", "#0D1224").replace("color:#0E1222", "color:#E0E3EF");

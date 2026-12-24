@@ -15,8 +15,8 @@ var PORTAL_CSS = [
 ":root{--font:'Heebo','Segoe UI',Arial,sans-serif}",
 
 /* HR's chips */
-".chip.pink{background:rgba(190,24,93,.10);color:#9D174D;border-color:rgba(190,24,93,.32)}",
-":root[data-theme=\"dark\"] .chip.pink{color:#F9A8D4}",
+".chip.pink{background:rgba(43,75,242,.10);color:#16298F;border-color:rgba(43,75,242,.30)}",
+":root[data-theme=\"dark\"] .chip.pink{color:#B7C3FF}",
 
 /* ---- home ---- */
 ".hub{height:100%;overflow:auto;background:radial-gradient(1100px 520px at 85% -10%,rgba(43,75,242,.22),transparent 60%),var(--paper)}",
@@ -36,10 +36,6 @@ var PORTAL_CSS = [
 ".tile::before{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:var(--tc,var(--green))}",
 ".tile .ticon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--tbg,var(--wash));color:var(--tc,var(--deep));flex:0 0 auto}",
 ".tile .ticon svg{width:30px;height:30px}",
-/* the Handbook's deep purple, lifted in the dark theme so it reads on the dark tile */
-":root[data-theme=\"dark\"] #tile-handbook{--tc:#B48CE6!important;--tbg:rgba(180,140,230,.16)!important}",
-/* Defense News' olive, lifted in the dark theme */
-":root[data-theme=\"dark\"] #tile-news{--tc:#A9C16E!important;--tbg:rgba(169,193,110,.16)!important}",
 ".tile .tname{font:700 19px/1.2 var(--font)}",
 ".tile .tdesc{font-size:13.5px;color:var(--muted);line-height:1.5}",
 ".tile .tstats{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}",
@@ -226,38 +222,32 @@ function PortalHome(p) {
 
   var tiles = [
     {
-      k: "workdesk", name: "WorkDesk", on: acc.workdesk, color: "#1C34B8", bg: "rgba(43,75,242,.16)",
+      k: "workdesk", name: "WorkDesk", on: acc.workdesk, color: "#1C34B8", bg: "rgba(43,75,242,.12)",
       desc: "Report work, sick and vacation time and expenses. Managers follow budgets against recorded hours and run clients, projects and work orders.",
-      stats: [h(Chip, { key: "w", k: "gr" }, tr("{n} h this week", { n: num(wk) })),
+      stats: [h(Chip, { key: "w", k: "blue" }, tr("{n} h this week", { n: num(wk) })),
         p.approvals ? h(Chip, { key: "a", k: "amber" }, tr("{n} waiting for your approval", { n: p.approvals })) : null,
         myPending ? h(Chip, { key: "p", k: "mut" }, tr("{n} of your entries in approval", { n: myPending })) : null],
       open: function () { p.onOpen("time"); }
     },
     {
-      k: "taskana", name: "Taskana", on: acc.taskana !== "none", color: "#2F7FD0", bg: "rgba(59,125,216,.13)",
+      k: "taskana", name: "Taskana", on: acc.taskana !== "none", color: "#1C34B8", bg: "rgba(43,75,242,.12)",
       desc: "Tasks, boards and reviews for every client project. People, clients, projects and work orders come straight from WorkDesk.",
       stats: acc.taskana === "none" ? [] : [h(Chip, { key: "r", k: "blue" }, tr(acc.taskana)),
-        tk ? h(Chip, { key: "o", k: "gr" }, tr("{n} open tasks", { n: tk.open })) : h(Chip, { key: "o", k: "mut" }, "Open Taskana to see your tasks"),
+        tk ? h(Chip, { key: "o", k: "blue" }, tr("{n} open tasks", { n: tk.open })) : h(Chip, { key: "o", k: "mut" }, "Open Taskana to see your tasks"),
         tk && tk.overdue ? h(Chip, { key: "d", k: "err" }, tr("{n} overdue", { n: tk.overdue })) : null,
-        tk && tk.review ? h(Chip, { key: "v", k: "teal" }, tr("{n} in review", { n: tk.review })) : null],
+        tk && tk.review ? h(Chip, { key: "v", k: "blue" }, tr("{n} in review", { n: tk.review })) : null],
       open: go("taskana/index.html")
     },
     {
-      k: "handbook", name: "Handbook", on: acc.handbook, color: "#5B2A86", bg: "rgba(91,42,134,.13)",
-      desc: "Step-by-step guides to the Employee Portal, WorkDesk and Taskana — what each role does, screen by screen.",
-      stats: [h(Chip, { key: "c", k: "mut" }, "WorkDesk · Taskana · Portal")],
-      open: go("handbook/index.html")
-    },
-    {
-      k: "kb", name: "Knowledge Base", on: acc.kb, color: "#1F7F72", bg: "rgba(23,163,184,.14)",
-      desc: "Onboarding, company rules and policies, security and training how-to's for every I&D Projects employee.",
-      stats: [h(Chip, { key: "c", k: "mut" }, "Onboarding · Rules · Training")],
+      k: "kb", name: "Knowledge Base", on: acc.kb, color: "#1C34B8", bg: "rgba(43,75,242,.12)",
+      desc: "Topics and guides the team writes and keeps up to date — add, edit or remove them as we grow.",
+      stats: [h(Chip, { key: "c", k: "mut" }, "Topics · Guides · Policies")],
       open: go("kb/index.html")
     },
     {
-      k: "hr", name: "Human Resources", on: acc.hr !== "none", color: "#BE185D", bg: "rgba(190,24,93,.11)",
+      k: "hr", name: "Human Resources", on: acc.hr !== "none", color: "#1C34B8", bg: "rgba(43,75,242,.12)",
       desc: "Company news, events and RSVPs, surveys, performance reviews, the people directory and recognition — everything people-related in one place.",
-      stats: acc.hr === "none" ? [] : [h(Chip, { key: "r", k: "pink" }, tr(acc.hr === "Admin" ? "HR admin" : "Member")), h(Chip, { key: "c", k: "mut" }, "News · Events · Surveys · Reviews")],
+      stats: acc.hr === "none" ? [] : [h(Chip, { key: "r", k: "blue" }, tr(acc.hr === "Admin" ? "HR admin" : "Member")), h(Chip, { key: "c", k: "mut" }, "News · Events · Surveys · Reviews")],
       open: go("hr/index.html")
     }
   ];
@@ -303,7 +293,7 @@ function PortalHome(p) {
         return h("button", {
           key: t.k, type: "button", role: "listitem", id: "tile-" + t.k, className: "tile" + (t.on ? "" : " off"),
           style: { "--tc": t.color, "--tbg": t.bg }, "aria-disabled": t.on ? null : "true",
-          onClick: function () { if (t.on) t.open(); else toast("Your account doesn't include {app}. Ask an Operations Manager or the CEO.".replace("{app}", t.name), ""); }
+          onClick: function () { if (t.on) t.open(); else toast("Your account doesn't include {app}. Ask Operations or the CEO.".replace("{app}", t.name), ""); }
         },
           h("div", { className: "row", style: { gap: 12, flexWrap: "nowrap" } },
             h("span", { className: "ticon" }, h(AppGlyph, { kind: t.k })),
@@ -322,7 +312,7 @@ function PortalHome(p) {
         h("a", { href: "install/index.html" }, h(AppGlyph, { kind: "install", style: { width: 16, height: 16 } }), "Install on your phone")),
 
       h("div", { className: "hubfoot" },
-        h("span", null, "I&D Projects Employee Portal · WorkDesk · Taskana · Handbook · Knowledge Base · Human Resources · News"),
+        h("span", null, "I&D Projects Employee Portal · WorkDesk · Taskana · Knowledge Base · Human Resources"),
         h("span", null, WDCloud.remote ? (WDCloud.storage === "github" ? "Data: GitHub" : "Data: OneDrive") : "Data: this browser (demo)"))));
 }
 
@@ -332,10 +322,9 @@ function AccessChips(p) {
   return h("span", { className: "acc" },
     a.workdesk ? h(Chip, { k: "gr", title: "WorkDesk" }, "WorkDesk") : null,
     a.taskana !== "none" ? h(Chip, { k: "blue", title: "Taskana" }, "Taskana · ", tr(a.taskana)) : null,
-    a.handbook ? h(Chip, { k: "mut", title: "Handbook" }, "Handbook") : null,
-    a.kb ? h(Chip, { k: "teal", title: "Knowledge Base" }, "KB") : null,
-    a.hr !== "none" ? h(Chip, { k: "pink", title: "Human Resources" }, "HR", a.hr === "Admin" ? " · " : null, a.hr === "Admin" ? tr("Admin") : null) : null,
-    !a.workdesk && a.taskana === "none" && !a.handbook && !a.kb && a.hr === "none" ? h("span", { className: "cap" }, "No access") : null);
+    a.kb ? h(Chip, { k: "blue", title: "Knowledge Base" }, "KB") : null,
+    a.hr !== "none" ? h(Chip, { k: "blue", title: "Human Resources" }, "HR", a.hr === "Admin" ? " · " : null, a.hr === "Admin" ? tr("Admin") : null) : null,
+    !a.workdesk && a.taskana === "none" && !a.kb && a.hr === "none" ? h("span", { className: "cap" }, "No access") : null);
 }
 function AccessModal(p) {
   var person = p.person, cur = IDPortal.access(Object.assign({}, person, { isActive: true, pendingActivation: false }));
@@ -348,11 +337,11 @@ function AccessModal(p) {
       h("div", { className: "grow col", style: { gap: 2 } }, h("b", null, label), h("span", { className: "cap" }, hint)));
   };
   function save() {
-    var same = f.workdesk === def.workdesk && f.taskana === def.taskana && f.handbook === def.handbook && f.kb === def.kb && f.hr === def.hr;
+    var same = f.workdesk === def.workdesk && f.taskana === def.taskana && f.kb === def.kb && f.hr === def.hr;
     p.mutate(function (d) {
       var t = byId(d.users, person.id); if (!t) return;
       var before = t.access || null;
-      if (same) delete t.access; else t.access = { workdesk: f.workdesk, taskana: f.taskana, handbook: f.handbook, kb: f.kb, hr: f.hr };
+      if (same) delete t.access; else t.access = { workdesk: f.workdesk, taskana: f.taskana, kb: f.kb, hr: f.hr };
       audit(d, p.user.id, "Portal access changed for " + t.fullName, "users", t.id, before, t.access || null);
     });
     toast("Portal access saved.", "ok");
@@ -376,7 +365,6 @@ function AccessModal(p) {
           onChange: function (e) { up("taskana", e.target.value); }
         }),
         h("div", { className: "cap" }, "Admin: everything · Manager: any task, project settings · Member: tasks · External: only their own tasks · Viewer: read and comment.")),
-      check("handbook", "Handbook", "The user guide to the portal, WorkDesk and Taskana."),
       check("kb", "Knowledge Base", "Onboarding, company rules and training material."),
       h("div", { className: "panel pad col", style: { gap: 6 } },
         h("b", null, "Human Resources"),
@@ -387,7 +375,7 @@ function AccessModal(p) {
           onChange: function (e) { up("hr", e.target.value); }
         }),
         h("div", { className: "cap" }, "Admin: publishes news, events and surveys, runs review cycles and sees every result · Member: reads, RSVPs, answers surveys and takes part in reviews.")),
-      h("div", { className: "cap" }, tr("Role defaults for {role}: WorkDesk {wd} · Taskana {tk} · Handbook {hb} · Knowledge Base {kb} · HR {hr}.", {
-        role: tr(roleName(person.role)), wd: tr(def.workdesk ? "yes" : "no"), tk: tr(def.taskana), hb: tr(def.handbook ? "yes" : "no"), kb: tr(def.kb ? "yes" : "no"), hr: tr(def.hr === "none" ? "no" : def.hr)
+      h("div", { className: "cap" }, tr("Role defaults for {role}: WorkDesk {wd} · Taskana {tk} · Knowledge Base {kb} · HR {hr}.", {
+        role: tr(roleName(person.role)), wd: tr(def.workdesk ? "yes" : "no"), tk: tr(def.taskana), kb: tr(def.kb ? "yes" : "no"), hr: tr(def.hr === "none" ? "no" : def.hr)
       }))));
 }

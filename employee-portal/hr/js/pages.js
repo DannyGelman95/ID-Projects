@@ -262,7 +262,7 @@ function safeFile(s) { return String(s || "event").replace(/[\\/:*?"<>|]+/g, "")
 function ics(e) {
   var dt = function (d, t) { return d.replace(/-/g, "") + (t ? "T" + t.replace(":", "") + "00" : ""); };
   var txt = function (s) { return String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, "\\$&"); };
-  var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//I&D Projects//Employee Portal HR//EN", "BEGIN:VEVENT", "UID:" + e.id + "@idprojects.example", "DTSTAMP:" + nowISO().replace(/[-:]/g, "").replace(/\.\d+/, "")];
+  var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//I&D Projects//Employee Portal HR//EN", "BEGIN:VEVENT", "UID:" + e.id + "@id-projects.com", "DTSTAMP:" + nowISO().replace(/[-:]/g, "").replace(/\.\d+/, "")];
   if (e.allDay || !e.start) lines.push("DTSTART;VALUE=DATE:" + dt(e.date), "DTEND;VALUE=DATE:" + dt(addDays(e.endDate || e.date, 1)));
   else lines.push("DTSTART:" + dt(e.date, e.start), "DTEND:" + dt(e.endDate || e.date, e.end || e.start));
   lines.push("SUMMARY:" + txt(L(e.title)), "DESCRIPTION:" + txt(L(e.description) + (e.link ? "\n" + e.link : "")), "LOCATION:" + txt(L(e.location)), "END:VEVENT", "END:VCALENDAR");

@@ -1156,7 +1156,7 @@ Object.assign(HE, {
 "Employee Portal": "פורטל העובדים",
 "No access to Taskana": "אין לך גישה ל-Taskana",
 "Sign in to the Employee Portal first": "יש להתחבר קודם לפורטל העובדים",
-"Your account ({e}) doesn't include Taskana. Ask an Operations Manager or the CEO to add it to your portal access.": "החשבון שלך ({e}) לא כולל את Taskana. בקשו ממנהל/ת התפעול או מהמנכ\"ל להוסיף אותה לגישה שלכם לפורטל.",
+"Your account ({e}) doesn't include Taskana. Ask Operations or the CEO to add it to your portal access.": "החשבון שלך ({e}) לא כולל את Taskana. בקשו ממנהל/ת התפעול או מהמנכ\"ל להוסיף אותה לגישה שלכם לפורטל.",
 "Taskana is part of the I&D Projects Employee Portal. Sign in there once, then open Taskana from the home page.": "Taskana היא חלק מפורטל העובדים של I&D Projects. התחברו שם פעם אחת, ואז פתחו את Taskana מדף הבית.",
 "Back to the Employee Portal": "חזרה לפורטל העובדים",
 "Go to the Employee Portal": "מעבר לפורטל העובדים",

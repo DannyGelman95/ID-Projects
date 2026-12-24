@@ -33,10 +33,8 @@
     home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
     wd: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     tk: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="16.5" y="4" width="4" height="13" rx="1.5"/>',
-    hb: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
     kb: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M9 11h4M11 9v4"/>',
     hr: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.5 6-5.5s5.5 1.9 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17.5 14.3c2 .4 3.1 2 3.5 4.7"/>',
-    nw: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h3"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M4.6 7.4l2.2 1.3M17.2 15.3l2.2 1.3M4.6 16.6l2.2-1.3M17.2 8.7l2.2-1.3"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.2L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4.2L20 15M20 20v-5h-5"/>',
     out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
@@ -46,19 +44,18 @@
   var APPS = [
     { id: "home", c: "#EEF1FF", en: "Employee Portal", he: "פורטל העובדים", url: "index.html", key: null },
     { id: "wd", c: "#8FA2FF", en: "WorkDesk", he: "WorkDesk", url: "index.html#/workdesk", key: "workdesk" },
-    { id: "tk", c: "#6FA8EC", en: "Taskana", he: "Taskana", url: "taskana/index.html", key: "taskana" },
-    { id: "hb", c: "#B493E3", en: "Handbook", he: "מדריך למשתמש", url: "handbook/index.html", key: "handbook" },
-    { id: "kb", c: "#4FC8BA", en: "Knowledge Base", he: "מאגר ידע", url: "kb/index.html", key: "kb" },
-    { id: "hr", c: "#EE6FA6", en: "Human Resources", he: "משאבי אנוש", url: "hr/index.html", key: "hr" }
+    { id: "tk", c: "#8FA2FF", en: "Taskana", he: "Taskana", url: "taskana/index.html", key: "taskana" },
+    { id: "kb", c: "#8FA2FF", en: "Knowledge Base", he: "מאגר ידע", url: "kb/index.html", key: "kb" },
+    { id: "hr", c: "#8FA2FF", en: "Human Resources", he: "משאבי אנוש", url: "hr/index.html", key: "hr" }
   ];
   function here() {
     var p = location.pathname;
-    if (/\/taskana\//.test(p)) return "tk"; if (/\/handbook\//.test(p)) return "hb"; if (/\/kb\//.test(p)) return "kb";
+    if (/\/taskana\//.test(p)) return "tk"; if (/\/kb\//.test(p)) return "kb";
     if (/\/hr\//.test(p)) return "hr";
     return /^#\/workdesk/.test(location.hash) ? "wd" : "home";
   }
   function allowed(a, acc) { if (!a.key) return true; var v = acc[a.key]; return v === true || (v && v !== "none"); }
-  function urlOf(a) { return ROOT + (a.id === "hb" && G.lang() === "he" ? "handbook/he.html" : a.url); }
+  function urlOf(a) { return ROOT + a.url; }
 
   /* ---------- styles ---------- */
   var css = [

@@ -18,7 +18,7 @@ var WDCloud = (function () {
   var CONFIG_KEY = "idp-workdesk-config", TOKEN_KEY = (window.IDPortal && IDPortal.GITHUB_TOKEN_KEY) || "idp-portal-github-token", BASE_KEY = "idp-workdesk-cloud-base", META_KEY = "idp-workdesk-cloud-meta", BACKUP_DAY_KEY = "idp-workdesk-backup-day";
   try { over = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null"); } catch (e) {}
   var C = {
-    domain: (base.domain || "@idprojects.example").toLowerCase(), storage: base.storage || "",
+    domain: (base.domain || "@id-projects.com").toLowerCase(), storage: base.storage || "",
     entra: Object.assign({ clientId: "", tenantId: "" }, base.entra),
     github: Object.assign({ owner: "", repo: "", branch: "workdesk-data", path: "workdesk" }, base.github),
     onedrive: Object.assign({ folderLink: "", folderName: "WorkDesk", fileName: "workdesk-data.json" }, base.onedrive), override: false
@@ -190,37 +190,14 @@ var WDCloud = (function () {
           if (res.ok) return;
           if (res.status !== 404) return httpError(res).then(function (e) { throw e; });
           return ghJSON("GET", repo() + "/git/ref/heads/" + encodeURIComponent(r.default_branch)).then(function (ref) { return ghJSON("POST", repo() + "/git/refs", { ref: "refs/heads/" + g.branch, sha: ref.object.sha }); });
-        }).then(function () { return { name: name + " · " + g.branch + (g.path ? " · " + g.path : ""), webUrl: "https://github.com/" + name + "/blob/" + encodeURIComponent(g.branch) + "/" + ghFile(FILE), shared: true }; });
+        }).then(function () { return { name: name + " · " + g.branch + (g.path ? " · " + g.path : ""), webUrl: "https://github.com/" + name + "/blob/" + encodeURIComponent(g.branch) + "/" + ((typeof PORTAL_CONFIG !== "undefined" && PORTAL_CONFIG.dataFile) || "ID-Projects-Data.json"), shared: true }; });
       }, function (e) { if (e.status === 404) { var x = new Error("This GitHub token can't see " + name + ". Give it access to that repository."); x.token = true; throw x; } throw e; });
     },
-    read: function () {
-      return ghFetch("GET", ghPath(FILE) + "?ref=" + encodeURIComponent(C.github.branch)).then(function (res) {
-        if (res.status === 404) return null;
-        if (!res.ok) return httpError(res).then(function (e) { throw e; });
-        return res.json().then(function (m) {
-          S.size = m.size;
-          if (m.encoding === "base64" && m.content) return { text: b64ToUtf8(m.content), etag: m.sha };
-          return ghFetch("GET", repo() + "/git/blobs/" + m.sha, null, "application/vnd.github.raw+json").then(function (r2) {
-            if (!r2.ok) return httpError(r2).then(function (e) { throw e; });
-            return r2.text().then(function (t) { return { text: t, etag: m.sha }; });
-          });
-        });
-      });
-    },
-    version: function () {
-      return ghFetch("GET", ghPath(FILE) + "?ref=" + encodeURIComponent(C.github.branch)).then(function (res) {
-        if (res.status === 404) return null; if (!res.ok) return httpError(res).then(function (e) { throw e; });
-        return res.json().then(function (m) { return m.sha; });
-      });
-    },
-    write: function (text, sha) {
-      var b = { message: "WorkDesk: data saved", content: utf8ToB64(text), branch: C.github.branch }; if (sha) b.sha = sha;
-      return ghFetch("PUT", ghPath(FILE), b).then(function (r) {
-        if (r.ok) return r.json().then(function (j) { return { etag: j.content.sha, size: j.content.size }; });
-        if (r.status === 409 || r.status === 422) return { conflict: true };
-        return httpError(r).then(function (e) { throw e; });
-      });
-    },
+    /* one shared file, one section per application (shared/datafile.js) */
+    df: function () { return IDData.make("workdesk", { fetch: ghFetch, repo: repo(), branch: C.github.branch, file: ((typeof PORTAL_CONFIG !== "undefined" && PORTAL_CONFIG.dataFile) || "ID-Projects-Data.json"), httpError: httpError, message: function () { return "WorkDesk: data saved"; } }); },
+    read: function () { return GITHUB.df().read().then(function (r) { if (r) S.size = r.size; return r; }); },
+    version: function () { return GITHUB.df().version(); },
+    write: function (text, etag) { return GITHUB.df().write(text, etag); },
     explain: function (e) { return e.message; }
   };
   function B() { return STORAGE === "github" ? GITHUB : ONEDRIVE; }

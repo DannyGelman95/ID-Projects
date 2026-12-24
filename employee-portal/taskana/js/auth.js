@@ -89,7 +89,7 @@ function portalGateScreen() {
   var u = portalUser();
   return authShell([
     h("h1", { class: "auth-h" }, u ? tr("No access to Taskana") : tr("Sign in to the Employee Portal first")),
-    h("p", null, u ? tr("Your account ({e}) doesn't include Taskana. Ask an Operations Manager or the CEO to add it to your portal access.", { e: u.email })
+    h("p", null, u ? tr("Your account ({e}) doesn't include Taskana. Ask Operations or the CEO to add it to your portal access.", { e: u.email })
       : tr("Taskana is part of the I&D Projects Employee Portal. Sign in there once, then open Taskana from the home page.")),
     h("a", { class: "btn primary wide", id: "to-portal", href: "../index.html" }, u ? tr("Back to the Employee Portal") : tr("Go to the Employee Portal"))
   ]);

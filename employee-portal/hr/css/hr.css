@@ -1,11 +1,11 @@
-/* Human Resources — the portal's navy and orange, with HR's own rose for what's waiting.
+/* Human Resources — the portal's navy and orange, with the same cobalt for what's waiting.
    The top bar comes from shared/chrome.css; the tokens below are the ones it reads. */
 :root{
   --paper:#F6F7FD; --surface:#FFFFFF; --wash:#EEF0F9; --sunk:#E6E9F4;
   --ink:#0E1222; --body:#2A2C38; --muted:#5A6178; --faint:#888A94;
   --line:#D6DAE8; --line-soft:#E3E6F3;
   --accent:#1C34B8; --accent-bright:#2B4BF2; --accent-ink:#16298F;
-  --rose:#BE185D; --rosebg:#FCE7F1; --rosetx:#9D174D;
+  --rose:#2B4BF2; --rosebg:#EEF1FF; --rosetx:#16298F;
   --okbg:#E6F4E8; --oktx:#1F7A35; --amberbg:#FEF6E7; --ambertx:#7A5407; --bluebg:#E8F1FC; --bluetx:#1E548F;
   --errbg:#FBEBE9; --err:#C0392B; --mutebg:#EEEFF5;
   --chrome-bg:#0E1222; --chrome-fg:#E3E8F8; --chrome-fg-soft:#B2BBDD;
@@ -19,7 +19,7 @@
   --ink:#E6EAFB; --body:#CBD1E8; --muted:#989BAA; --faint:#646C86;
   --line:#2B2E3C; --line-soft:#222430;
   --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
-  --rose:#EC6FA4; --rosebg:#35192A; --rosetx:#F9A8D4;
+  --rose:#5670F7; --rosebg:#1D2440; --rosetx:#DCE2FF;
   --okbg:#16291F; --oktx:#8DE0BB; --amberbg:#2E2412; --ambertx:#F0C270; --bluebg:#14263D; --bluetx:#9CC5F5;
   --errbg:#2E1815; --err:#F0796B; --mutebg:#1A2137;
   --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
@@ -31,7 +31,7 @@
   --ink:#E6EAFB; --body:#CBD1E8; --muted:#989BAA; --faint:#646C86;
   --line:#2B2E3C; --line-soft:#222430;
   --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
-  --rose:#EC6FA4; --rosebg:#35192A; --rosetx:#F9A8D4;
+  --rose:#5670F7; --rosebg:#1D2440; --rosetx:#DCE2FF;
   --okbg:#16291F; --oktx:#8DE0BB; --amberbg:#2E2412; --ambertx:#F0C270; --bluebg:#14263D; --bluetx:#9CC5F5;
   --errbg:#2E1815; --err:#F0796B; --mutebg:#1A2137;
   --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
