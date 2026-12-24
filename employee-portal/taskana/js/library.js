@@ -10,7 +10,7 @@
    ===================================================================== */
 "use strict";
 
-var LIB_KINDS = ["SME interview", "Site visit", "Walkthrough", "Research notes", "Meeting notes", "Other"];
+var LIB_KINDS = ["Interview", "Site visit", "Walkthrough", "Research notes", "Meeting notes", "Other"];
 var LIB_STATUS = ["Draft", "In review", "Final"];
 var LIB_STATUS_CHIP = { "Draft": "", "In review": "amber", "Final": "green" };
 var lib = { q: "", kind: "", status: "", clientId: "", side: "outline", timer: null, anchor: null, listOpen: false };
@@ -41,7 +41,7 @@ function libInit() {
       private: !!l.isPrivate, authorId: l.authorUserId || me().id, createdAt: l.createdAt || nowISO(), updatedAt: l.createdAt || nowISO(), updatedBy: l.authorUserId || me().id });
     n++;
   });
-  if (!db.library.some(function (d) { return d.kind === "SME interview"; }) && db.projects.some(function (p) { return /^p-(iai|elb|mob|cmd|gws|hft)1$/.test(p.id); })) db.library.push(libSample());
+  if (!db.library.some(function (d) { return d.kind === "Interview"; }) && db.projects.some(function (p) { return /^p-(iai|elb|mob|cmd|gws|hft)1$/.test(p.id); })) db.library.push(libSample());
   db.libraryImported = true;
   /* the Hebrew examples, right to left — added once, also to libraries made before they existed */
   if (!db.libraryHebrew && db.projects.some(function (p) { return /^p-(iai|elb|mob|cmd|gws|hft)1$/.test(p.id); })) {
@@ -53,11 +53,11 @@ function libInit() {
 function libSample() {
   var p = db.projects.filter(function (x) { return /^p-iai1$/.test(x.id); })[0] || db.projects[0] || {};
   var t = nowISO();
-  return { id: uid("lib"), title: "SME interview — radar power-up and self-test", kind: "SME interview", status: "Draft",
+  return { id: uid("lib"), title: "Interview — radar power-up and self-test", kind: "Interview", status: "Draft",
     clientId: p.clientId || "", projectId: p.id || "", taskId: "", sme: "Yossi Levi", smeRole: "Senior systems engineer",
     date: today(), place: "Client site — integration lab", tags: ["power-up", "BIT"], private: false, dir: "ltr",
     authorId: me().id, createdAt: t, updatedAt: t, updatedBy: me().id,
-    html: libClean(libTemplate("SME interview")
+    html: libClean(libTemplate("Interview")
       .replace("<p>What we need to learn in this session.</p>", "<p>Confirm the power-up sequence and the built-in test (BIT) the operator sees, for chapter 3 of the Operator Manual.</p>")
       .replace('<p class="q">Question</p><p class="a">Answer</p>', '<p class="q">What does the operator do first when powering up?</p><p class="a">Main breaker on the rack, then the console switch. The console shows the boot screen for about 40 seconds before BIT starts.</p><p class="q">Which BIT results stop the operator?</p><p class="a">Any red result on the transmitter or the cooling loop. Amber results are logged and the operator may continue. <mark class="fu">Get the full list of amber codes from Yossi.</mark></p>'))
   };
@@ -73,7 +73,7 @@ function libSamplesHe() {
   var qa = function (q, a) { return '<p class="q">' + q + '</p><p class="a">' + a + "</p>"; };
   var mk = function (o) { var d = Object.assign({ id: uid("lib") }, base, o); d.html = libClean(o.html.replace(/<(p|li|h1|h2|h3|h4|td|th|dt|dd)(?=[\s>])/g, '<$1 dir="rtl"')); return d; };
   return [
-    mk({ title: "ראיון מומחה — הדלקת המכ״ם ובדיקה עצמית", kind: "SME interview", status: "Draft", sme: "יוסי לוי", smeRole: "מהנדס מערכת בכיר",
+    mk({ title: "ראיון מומחה — הדלקת המכ״ם ובדיקה עצמית", kind: "Interview", status: "Draft", sme: "יוסי לוי", smeRole: "מהנדס מערכת בכיר",
       date: today(), place: "אתר הלקוח — מעבדת האינטגרציה", tags: ["הדלקה", "BIT"],
       html: "<h1>פרטי הראיון</h1><table><tbody>" + row("מומחה/ית תוכן", "יוסי לוי") + row("תפקיד", "מהנדס מערכת בכיר") + row("תאריך ומקום", fmtDate(today()) + ", מעבדת האינטגרציה") +
         row("משתתפים", "תמיר ניסמן, דני גלמן") + row("הקלטה", "לא הוקלט — סיכום בכתב בלבד") + "</tbody></table>" +
@@ -112,7 +112,7 @@ function libTemplate(kind) {
   var details = function (rows) {
     return "<table><tbody>" + rows.map(function (r) { return "<tr><th>" + r + "</th><td><br></td></tr>"; }).join("") + "</tbody></table>";
   };
-  if (kind === "SME interview") return "<h1>" + T("Interview details", "פרטי הראיון") + "</h1>" +
+  if (kind === "Interview") return "<h1>" + T("Interview details", "פרטי הראיון") + "</h1>" +
     details([T("Subject-matter expert", "מומחה/ית תוכן"), T("Role", "תפקיד"), T("Date and place", "תאריך ומקום"), T("Attendees", "משתתפים"), T("Recording", "הקלטה")]) +
     "<h1>" + T("Goals", "מטרות") + "</h1><p>" + T("What we need to learn in this session.", "מה צריך ללמוד בפגישה הזו.") + "</p>" +
     "<h1>" + T("Questions and answers", "שאלות ותשובות") + "</h1><div class=\"qa\"><p class=\"q\">" + T("Question", "שאלה") + "</p><p class=\"a\">" + T("Answer", "תשובה") + "</p></div>" +
@@ -178,7 +178,7 @@ function libCreate(kind) {
 function libEmpty(docs) {
   return h("div", { class: "card lib-empty" },
     h("h2", null, tr("Collect what the experts tell you")),
-    h("p", { class: "muted" }, tr("Start from a template for an SME interview, a site visit or a walkthrough, or paste a raw dump of notes and let Organize turn it into headings, lists and a table of contents.")),
+    h("p", { class: "muted" }, tr("Start from a template for an interview, a site visit or a walkthrough, or paste a raw dump of notes and let Organize turn it into headings, lists and a table of contents.")),
     docs.length ? h("p", { class: "muted small" }, tr("Pick a document on the left to open it.")) : null);
 }
 function libList(docs, cur) {

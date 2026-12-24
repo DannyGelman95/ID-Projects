@@ -175,7 +175,7 @@ function taskanaSummary(user) {
   (t.tasks || []).forEach(function (k) {
     if (k.assigneeId !== me.id || k.status === "Done") return;
     open++; if (k.dueDate && k.dueDate < today) overdue++;
-    if (k.status === "Peer Review" || k.status === "SME Review") review++;
+    if (k.status === "In Review" || k.status === "Client Review") review++;
   });
   return { open: open, overdue: overdue, review: review };
 }

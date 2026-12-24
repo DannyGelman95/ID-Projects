@@ -238,7 +238,7 @@ function attachmentsSection(t, ro) {
           : h("a", { href: a.data, download: a.name, class: "grow ellipsis" }, a.name),
         h("span", { class: "muted small" }, (a.kind === "file" ? fmtBytes(a.size) + " · " : "") + userName(a.addedBy)),
         mayRemove ? h("button", { class: "x sm", "aria-label": tr("Remove {n}", { n: a.name }), onclick: function () { db.attachments = db.attachments.filter(function (x) { return x !== a; }); deleteAttachmentFile(a); save(); render(); } }, icon("x")) : null);
-    }) : h("div", { class: "muted small" }, tr("Nothing attached. Link to drafts, source documents or SME notes, or attach a small file.")),
+    }) : h("div", { class: "muted small" }, tr("Nothing attached. Link to drafts, source documents or notes, or attach a small file.")),
     ro ? null : h("form", { class: "row wrap", style: { marginTop: "6px" }, onsubmit: function (e) {
       e.preventDefault();
       var url = document.getElementById("att-url").value.trim(), name = document.getElementById("att-name").value.trim();

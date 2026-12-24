@@ -17,7 +17,7 @@
 
 /* stable keys for the projects the demo data and the I&D Projects seed create */
 var PORTAL_KEYS = { "p-orn1": "RSOM", "p-vtx1": "AVH", "p-tsm1": "SDK", "p-cmd1": "IFU", "p-jvw1": "IRC", "p-hft1": "BOH", "p-int1": "ADM", "p-int2": "BIZ", "p-int3": "HR" };
-var PORTAL_DOCTYPES = { "p-orn1": "Operator Manual", "p-vtx1": "Online Help", "p-tsm1": "API Reference", "p-cmd1": "User Manual", "p-jvw1": "User Manual", "p-hft1": "Online Help" };
+var PORTAL_DOCTYPES = { "p-orn1": "Specification", "p-vtx1": "Software", "p-tsm1": "Specification", "p-cmd1": "Report", "p-jvw1": "Report", "p-hft1": "Software" };
 
 function wdData() { return window.IDPortal ? IDPortal.workdesk() : null; }
 function portalUser() { return window.IDPortal ? IDPortal.sessionUser() : null; }

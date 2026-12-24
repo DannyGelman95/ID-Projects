@@ -68,7 +68,7 @@ var FORMS = {
         { k: "workOrderId", label: tr("Work order"), t: "select", blank: tr("— none —"), options: function () { return (db.workOrders || []).map(function (w) { var p = byId(db.projects, w.projectId); return { value: w.id, label: w.code + (w.title ? " · " + w.title : "") + (p ? " (" + p.key + ")" : "") }; }); },
           help: tr("From WorkDesk. The time people report on this task can be logged against it.") },
         { k: "title", label: tr("Title"), req: true, first: true, max: 200, ph: tr("e.g. Draft chapter 4 — Calibration") },
-        { k: "type", label: tr("Type"), t: "select", options: opts(TYPES), def: "Writing", half: 1 },
+        { k: "type", label: tr("Type"), t: "select", options: opts(TYPES), def: "Task", half: 1 },
         { k: "priority", label: tr("Priority"), t: "select", options: opts(PRIORITIES), def: "Medium", half: 2 },
         { k: "assigneeId", label: tr("Assignee"), t: "select", blank: tr("Unassigned"), options: userOpts, half: 1 },
         { k: "status", label: tr("Status"), t: "select", options: opts(STATUSES), def: "To Do", half: 2 },
@@ -103,7 +103,7 @@ var FORMS = {
       fields: [
         { k: "key", label: tr("Project key"), req: true, max: 6, upper: true, ph: tr("e.g. RSOM"), half: 1, first: true,
           help: nTasks ? tr("Changing it renames its {n} tasks; their old keys keep working.", { n: nTasks }) : tr("Prefix for task keys (RSOM-12). Letters and digits.") },
-        { k: "docType", label: tr("Deliverable type"), t: "select", options: opts(DOC_TYPES), def: "User Manual", half: 2 },
+        { k: "docType", label: tr("Deliverable type"), t: "select", options: opts(DOC_TYPES), def: "Other", half: 2 },
         { k: "description", label: tr("Description"), t: "textarea" }
       ],
       validate: function (v, e) {
@@ -125,7 +125,7 @@ var FORMS = {
     return {
       title: v ? tr("Edit saved view") : tr("Save view"), createLabel: tr("Save"),
       fields: [
-        { k: "name", label: tr("Name"), req: true, first: true, max: 60, ph: tr("e.g. Orion — waiting on SME"), help: v ? tr("Shows: {f}", { f: describeFilters(v.filters || {}) }) : tr("Saves the current filters: {f}", { f: describeFilters(currentFilters()) }) },
+        { k: "name", label: tr("Name"), req: true, first: true, max: 60, ph: tr("e.g. Orion — waiting on client"), help: v ? tr("Shows: {f}", { f: describeFilters(v.filters || {}) }) : tr("Saves the current filters: {f}", { f: describeFilters(currentFilters()) }) },
         { k: "mode", label: tr("Open as"), t: "select", options: function () { return [{ value: "tasks", label: tr("Task list") }, { value: "board", label: tr("Board") }]; }, help: tr("Saved views are yours alone — nobody else sees them.") }
       ],
       validate: function (val, e) { if (db.views.some(function (x) { return x !== v && x.ownerId === me().id && x.name.toLowerCase() === val.name.toLowerCase(); })) e.name = tr("You already have a view with this name."); },

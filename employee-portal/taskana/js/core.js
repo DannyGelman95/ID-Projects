@@ -42,21 +42,21 @@ var MAX_ATTACHMENT_BYTES = 1024 * 1024;
 var STATUSES = [
   { k: "Backlog",     color: "var(--st-backlog)", chip: "" },
   { k: "To Do",       color: "var(--st-todo)",    chip: "blue" },
-  { k: "Writing",     color: "var(--st-writing)", chip: "amber" },
-  { k: "Peer Review", color: "var(--st-peer)",    chip: "pink" },
-  { k: "SME Review",  color: "var(--st-sme)",     chip: "violet" },
+  { k: "In Progress", color: "var(--st-writing)", chip: "amber" },
+  { k: "In Review",   color: "var(--st-peer)",    chip: "violet" },
+  { k: "Client Review", color: "var(--st-sme)",   chip: "blue" },
   { k: "Done",        color: "var(--st-done)",    chip: "green" }
 ];
 var NOT_STARTED = { "Backlog": 1, "To Do": 1 };
-var TYPES = ["Writing", "Editing", "Review", "Illustration", "Translation", "Localization", "SME Interview", "Publishing", "Doc Defect", "Research"];
-var TYPE_CHIP = { "Writing": "amber", "Editing": "violet", "Review": "violet", "Illustration": "teal", "Translation": "blue", "Localization": "blue", "SME Interview": "teal", "Publishing": "green", "Doc Defect": "red", "Research": "" };
+var TYPES = ["Task", "Design", "Development", "Review", "Meeting", "Research", "Delivery", "Bug"];
+var TYPE_CHIP = { "Task": "", "Design": "violet", "Development": "blue", "Review": "amber", "Meeting": "teal", "Research": "teal", "Delivery": "green", "Bug": "red" };
 var PRIORITIES = [
   { k: "Critical", color: "var(--err)" },
   { k: "High",     color: "var(--amber)" },
   { k: "Medium",   color: "var(--blue)" },
   { k: "Low",      color: "var(--grey)" }
 ];
-var DOC_TYPES = ["User Manual", "Operator Manual", "Maintenance Manual", "Online Help", "API Reference", "Release Notes", "Training Courseware", "Quick Start Guide", "Knowledge Base", "Proposal", "Other"];
+var DOC_TYPES = ["Proposal", "Specification", "Report", "Design", "Prototype", "Software", "Training", "Other"];
 var PROJECT_STATUSES = ["Active", "On Hold", "Completed", "Archived"];
 var ROLES = ["Admin", "Manager", "Member", "External", "Viewer"];
 var EMPLOYMENT = ["Employee", "Outsourced"];
@@ -330,7 +330,7 @@ function maybeRecur(t) {
 function createTask(fields) {
   var p = byId(db.projects, fields.projectId);
   var t = Object.assign({
-    id: uid("t"), num: p.nextNum++, title: "", type: "Writing", priority: "Medium", status: "To Do", assigneeId: null,
+    id: uid("t"), num: p.nextNum++, title: "", type: "Task", priority: "Medium", status: "To Do", assigneeId: null,
     reporterId: me().id, startDate: null, dueDate: null, estimateHours: null, deliverable: "", description: "",
     labels: [], checklist: [], links: [], aliases: [], parentId: null, recurrence: "",
     createdAt: nowISO(), updatedAt: nowISO(), startedAt: null, completedAt: null, completedBy: null

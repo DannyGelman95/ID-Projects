@@ -125,13 +125,13 @@ function addDemo(db) {
   /* project id, client, name, status, owner (manager), team, WO code prefix, budget basis, writers, work topics */
   var P = [
     ["p-orn1", "c-orn", "Radar Suite — Operator Manual", "Active", "u-danny", "team-delivery", "WO-ORN-0041", "Money", ["u-daniel"], ["Vol 1 Ch 3 — Track modes", "Vol 1 Ch 4 — Display console", "Vol 2 — Maintenance procedures", "Illustration pass — chapter 3", "Peer review — chapter 2"]],
-    ["p-vtx1", "c-vtx", "Avionics Help System", "WIP", "u-inon", "team-delivery", "WO-VTX-0007", "Hours", ["u-daniel"], ["Help topic migration — batch 2", "Fix broken cross-references", "Release 5 publish", "SME review — radio panel"]],
+    ["p-vtx1", "c-vtx", "Avionics Help System", "WIP", "u-inon", "team-delivery", "WO-VTX-0007", "Hours", ["u-daniel"], ["Help topic migration — batch 2", "Fix broken cross-references", "Release 5 publish", "Client review — radio panel"]],
     ["p-tsm1", "c-tsm", "SDK Documentation Refresh", "Active", "u-danny", "team-delivery", "WO-TSM-0011", "Words", ["u-daniel"], ["API reference — endpoints A–F", "API reference — endpoints G–M", "Getting-started guide rewrite", "Code sample review"]],
     ["p-cmd1", "c-cmd", "Infusion Pump — IFU & Service Manual", "Active", "u-inon", "team-delivery", "WO-CMD-0003", "Pages", ["u-daniel"], ["IFU — setup and alarms", "IFU — cleaning", "Service manual — calibration", "Regulatory review fixes"]],
     ["p-jvw1", "c-jvw", "Irrigation Controller — User Guide", "Pending Review", "u-danny", "team-delivery", "WO-JVW-0002", "Hours", ["u-daniel"], ["Quick start", "Chapter 2 — programs", "Troubleshooting chapter", "Spanish localisation hand-off"]],
     ["p-hft1", "c-hft", "Banking App — Online Help", "Active", "u-inon", "team-delivery", "WO-HFT-0005", "Money", ["u-daniel"], ["Payments topics", "Cards topics", "Loans topics", "Legal review of fee wording"]]
   ];
-  var DESCS = ["Drafting", "Source review with the SME", "Screenshots and figures", "Peer review comments", "Style-guide pass", "Client call and follow-up", "Reworking review feedback", "Publishing build"];
+  var DESCS = ["Drafting", "Source review with the client", "Screenshots and figures", "Peer review comments", "Style-guide pass", "Client call and follow-up", "Reworking review feedback", "Publishing build"];
   P.forEach(function (r) {
     var pid = r[0], cid = r[1], owner = who(r[4]), writers = r[8].map(who).filter(Boolean);
     var team = byId(db.teams, r[5]); if (team && (team.clientIds || []).indexOf(cid) < 0) team.clientIds = (team.clientIds || []).concat([cid]);

@@ -23498,11 +23498,8 @@ function applyTeamRequest(d, req, actor) {
    is first in line for other approvals. */
 var MANAGER_ROLES = ["TL", "PM", "OPS", "CEO"];
 var TEAM_DEPARTMENTS = [
-  "Technical Writing", "Documentation", "Training & Instructional Design", "e-Learning Development",
-  "Localization & Translation", "Editing & Proofreading", "Illustration & Graphics",
-  "Information Architecture", "Content Strategy", "API & Developer Documentation",
-  "Quality Assurance", "Project Management", "Operations", "Finance & Administration",
-  "Sales & Business Development", "IT & Tools"
+  "Management", "Operations", "HR", "Delivery", "Engineering", "Marketing",
+  "Finance", "Sales & Business Development", "IT & Tools"
 ];
 var TEAM_COLORS = ["#5C8B22", "#3B7DD8", "#17A3B8", "#9C8CE8", "#E3AC35", "#E05C4B", "#D2689C", "#3FA97E", "#7E8190"];
 function managesAllTeams(user) { return user.role === "OPS" || user.role === "CEO"; }
@@ -23560,8 +23557,8 @@ function TeamEditor(p) {
   },
     h("div", { className: "col", style: { gap: 10 } },
       h("div", { className: "grid2" },
-        h(Inp, { label: "Name", req: true, value: f.name, err: errs.name, placeholder: "e.g. Documentation — North", onChange: function (e) { up("name", e.target.value); } }),
-        h(Inp, { label: "Short code (optional)", value: f.code, placeholder: "e.g. DOC-N", onChange: function (e) { up("code", e.target.value); } })),
+        h(Inp, { label: "Name", req: true, value: f.name, err: errs.name, placeholder: "e.g. Delivery — North", onChange: function (e) { up("name", e.target.value); } }),
+        h(Inp, { label: "Short code (optional)", value: f.code, placeholder: "e.g. DEL-N", onChange: function (e) { up("code", e.target.value); } })),
       h(Txt, { label: "Description", req: true, rows: 3, value: f.description, err: errs.description, placeholder: "What the team does and for whom.", onChange: function (e) { up("description", e.target.value); } }),
       h("div", { className: "grid2" },
         h(Sel, { label: "Department", req: true, value: f.department, err: errs.department, placeholder: "Select…",

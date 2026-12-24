@@ -68,7 +68,7 @@ function pageHome() {
   var u = me(), all = can.seeEverything(), open = visibleTasks().filter(function (t) { return t.status !== "Done"; });
   var overdue = open.filter(isOverdue);
   var qs = db.comments.filter(function (c) { return c.kind === "question" && !c.resolved && byId(db.tasks, c.taskId) && canSee(byId(db.tasks, c.taskId)); });
-  var inReview = open.filter(function (t) { return t.status === "Peer Review" || t.status === "SME Review"; });
+  var inReview = open.filter(function (t) { return t.status === "In Review" || t.status === "Client Review"; });
   var stat = function (n, label, fn, cls) { return h("div", clickable({ class: "card pad stat" }, fn), h("b", { class: cls || null }, n), h("span", null, label)); };
   var mine = open.filter(function (t) { return t.assigneeId === u.id; }).sort(function (a, b) { return (a.dueDate || "9") < (b.dueDate || "9") ? -1 : 1; });
   var forMe = function (c) { var t = byId(db.tasks, c.taskId) || {}; return (c.mentions || []).indexOf(u.id) >= 0 || (c.authorId !== u.id && (t.assigneeId === u.id || t.reporterId === u.id)); };
@@ -82,7 +82,7 @@ function pageHome() {
       h("div", { class: "grid g4", style: { marginBottom: "16px" } },
         stat(open.length, tr("Open tasks"), function () { clearFilters(); go("tasks"); }),
         all ? stat(db.projects.filter(function (p) { return p.status === "Active"; }).length, tr("Active projects"), function () { go("clients"); }) : stat(open.filter(function (t) { return t.assigneeId === u.id; }).length, tr("Assigned to me"), function () { go("my"); }),
-        stat(inReview.length, tr("In review (peer + SME)"), function () { clearFilters(); go("board"); }),
+        stat(inReview.length, tr("In review (internal + client)"), function () { clearFilters(); go("board"); }),
         stat(overdue.length, tr("Overdue"), function () { clearFilters(); ui.filters.overdue = "1"; ui.sort = { k: "dueDate", dir: 1 }; go("tasks"); }, overdue.length ? "overdue" : "")),
       h("div", { class: "grid g2" },
         h("div", { class: "grid", style: { alignContent: "start" } },
