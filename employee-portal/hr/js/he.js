@@ -107,7 +107,7 @@ var HR_HE = {
 "Tell us what you think. Anonymous surveys never show who said what.": "ספרו לנו מה אתם חושבים. בסקרים אנונימיים אף פעם לא רואים מי אמר מה.",
 "New survey": "סקר חדש", "Edit survey": "עריכת סקר", "No surveys yet.": "עדיין אין סקרים.",
 "Anonymous": "אנונימי", "You answered": "ענית", "Waiting for your answer": "מחכה לתשובה שלך",
-"{n} questions": "{n} שאלות", "{n} of {t} answered": "{n} מתוך {t} ענו",
+"1 question": "שאלה אחת", "{n} questions": "{n} שאלות", "{n} of {t} answered": "{n} מתוך {t} ענו",
 "This survey was removed.": "הסקר הוסר.",
 "Open the survey": "פתיחת הסקר", "Close now": "סגירה עכשיו", "Reopen": "פתיחה מחדש", "Results": "תוצאות",
 "The survey is open.": "הסקר פתוח.", "The survey is closed.": "הסקר סגור.",

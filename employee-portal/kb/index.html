@@ -15,14 +15,14 @@ document.documentElement.setAttribute("data-theme",v);}catch(e){}})();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cpath d='M78 34H42a10 10 0 00-10 10v152a10 10 0 0010 10h36' fill='none' stroke='%231F3A66' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M162 34h36a10 10 0 0110 10v152a10 10 0 01-10 10h-36' fill='none' stroke='%231F3A66' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M148 92A44 44 0 10152 148V122H122' fill='none' stroke='%23F08A24' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
-<link rel="stylesheet" href="../shared/chrome.css?v=3">
+<link rel="stylesheet" href="../shared/chrome.css?v=4">
 <style>
 :root{
   --paper:#F6F7FD; --surface:#FFFFFF; --wash:#EEF1FF; --sunk:#E6E9F4;
-  --ink:#0E1222; --body:#2A2C38; --muted:#5A6178; --faint:#888A94;
+  --ink:#0E1222; --body:#2A2C38; --muted:#5A6178; --faint:#676D82;
   --line:#D5DBF0; --line-soft:#DDE0ED;
   --accent:#1C34B8; --accent-bright:#2B4BF2; --accent-ink:#16298F;
-  --red:#E05C4B; --amber:#F0A32C; --blue:#3B7DD8;
+  --red:#E05C4B; --kbdel:#B3301F; --amber:#F0A32C; --blue:#3B7DD8;
   --note-bg:#EAF2FC; --note-fg:#1F4E8C; --warn-bg:#EEF1FF; --warn-fg:#7A4E07;
   --chrome-bg:#0E1222; --chrome-fg:#E3E8F8; --chrome-fg-soft:#B2BBDD;
   --shadow:0 1px 2px rgba(14,18,34,.05), 0 8px 24px -16px rgba(14,18,34,.28);
@@ -34,10 +34,10 @@ document.documentElement.setAttribute("data-theme",v);}catch(e){}})();
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --paper:#0C1020; --surface:#121830; --wash:#161B33; --sunk:#0E1326;
-    --ink:#E6EAFB; --body:#CBD1E8; --muted:#A8AFC8; --faint:#646C86;
+    --ink:#E6EAFB; --body:#CBD1E8; --muted:#A8AFC8; --faint:#8F96B0;
     --line:#262C4A; --line-soft:#1D2440;
     --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
-    --red:#F07E6E; --amber:#F5B84F; --blue:#7FB2F0;
+    --red:#F07E6E; --kbdel:#F5917F; --amber:#F5B84F; --blue:#7FB2F0;
     --note-bg:#15263A; --note-fg:#A9CBF3; --warn-bg:#33270F; --warn-fg:#F3CD85;
     --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
@@ -46,10 +46,10 @@ document.documentElement.setAttribute("data-theme",v);}catch(e){}})();
 }
 :root[data-theme="dark"]{
   --paper:#0C1020; --surface:#121830; --wash:#161B33; --sunk:#0E1326;
-  --ink:#E6EAFB; --body:#CBD1E8; --muted:#A8AFC8; --faint:#646C86;
+  --ink:#E6EAFB; --body:#CBD1E8; --muted:#A8AFC8; --faint:#8F96B0;
   --line:#262C4A; --line-soft:#1D2440;
   --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
-  --red:#F07E6E; --amber:#F5B84F; --blue:#7FB2F0;
+  --red:#F07E6E; --kbdel:#F5917F; --amber:#F5B84F; --blue:#7FB2F0;
   --note-bg:#15263A; --note-fg:#A9CBF3; --warn-bg:#33270F; --warn-fg:#F3CD85;
   --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
@@ -141,7 +141,7 @@ article figcaption{font-family:var(--sans); font-size:12.5px; color:var(--muted)
 .callout b{color:inherit}
 table{border-collapse:collapse; width:100%; font-family:var(--sans); font-size:14px; margin:0 0 18px}
 th,td{text-align:start; padding:8px 10px; border-bottom:1px solid var(--line)}
-th{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); font-weight:600}
+th{font-size:12.5px; color:var(--muted); font-weight:600}
 .pager{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line-soft); font-family:var(--sans); font-size:14px}
 .pager a{display:flex; flex-direction:column; gap:2px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; text-decoration:none; color:var(--ink); background:var(--surface)}
 .pager a:hover{border-color:var(--accent)}
@@ -174,25 +174,26 @@ th{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--m
 /* the Word course: document-type cards and the shortcut sheet */
 .docmocks{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin:0 0 20px; max-width:none !important}
 .docmock{display:flex; flex-direction:column; gap:6px; min-height:190px; max-width:100%; padding:10px 14px; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:3px; font-family:var(--sans)}
-.docmock .mk{font-size:9.5px; letter-spacing:.14em; text-align:center; color:var(--muted); font-weight:600}
+.docmock .mk{font-size:11px; text-align:center; color:var(--muted); font-weight:600}
 .docmock .mk:last-child{margin-top:auto}
 .docmock b{font-size:13.5px; color:var(--ink); line-height:1.3; padding-bottom:6px; border-bottom:2px solid var(--accent)}
 .docmock span{font-size:12px; color:var(--muted); line-height:1.5}
 .kbd-table td:first-child{white-space:nowrap}
 /* sections with sub-sections (Technical Writing Training: Word, Excel, PowerPoint) */
 .subgroup{margin:0 0 18px}
-.sub-h{font-family:var(--sans); font-weight:600; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
+.sub-h{font-family:var(--sans); font-weight:600; font-size:13.5px; color:var(--muted); margin:0 0 8px}
 .soon{font-family:var(--sans); font-size:13.5px; color:var(--faint); margin:0; padding:12px 16px; border:1px dashed var(--line); border-radius:12px}
 
 /* editing the Knowledge Base */
-.kbhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.kbhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:28px}
+.kbhead .home-sub{margin:0}
 .kbacts{display:flex;gap:8px;flex-wrap:wrap}
-.kbbtn{display:inline-flex;align-items:center;gap:6px;font:600 13.5px var(--sans);padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.kbbtn{display:inline-flex;align-items:center;gap:6px;font:600 13.5px var(--sans);padding:8px 14px;border-radius:10px;border:1px solid var(--accent-bright);background:var(--accent-bright);color:#fff;cursor:pointer}
 .kbbtn svg{width:15px;height:15px}.kbbtn:hover{filter:brightness(1.1)}
-.kbbtn{color:#fff}:root[data-theme="dark"] .kbbtn{color:#0C1020}
+:root[data-theme="dark"] .kbbtn{color:#0C1020}
 .kbbtn.ghost,:root[data-theme] .kbbtn.ghost{background:transparent;color:var(--accent)}
 .kbbtn.mini,:root[data-theme] .kbbtn.mini{padding:4px 9px;font-size:12px;border-radius:8px;background:transparent;color:var(--accent);border-color:var(--line)}
-.kbbtn.danger,:root[data-theme] .kbbtn.danger{color:var(--red);border-color:var(--line)}.kbbtn.danger.solid,:root[data-theme] .kbbtn.danger.solid{background:var(--red);border-color:var(--red);color:#fff}
+.kbbtn.danger,:root[data-theme] .kbbtn.danger{color:var(--kbdel);border-color:var(--line)}.kbbtn.danger.solid,:root[data-theme] .kbbtn.danger.solid{background:var(--red);border-color:var(--red);color:#fff}
 .kbbtn.solid{background:var(--accent)}
 .kbtools{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
 .group-h{flex-wrap:wrap}
@@ -212,7 +213,7 @@ th{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--m
 .kbmsg{position:fixed;inset-block-end:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--chrome-bg);color:#fff;padding:9px 16px;border-radius:10px;font:600 13.5px var(--sans);opacity:0;pointer-events:none;transition:opacity .2s;z-index:3000}
 .kbmsg.on{opacity:1}.kbmsg.bad{background:var(--red)}
 </style>
-<link rel="stylesheet" href="../shared/design.css?v=3">
+<link rel="stylesheet" href="../shared/design.css?v=4">
 </head>
 <body>
 
@@ -247,7 +248,7 @@ th{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--m
 <script src="../shared/portal.js"></script>
 <script src="../shared/msauth.js"></script>
 <script src="../shared/datafile.js"></script>
-<script src="../shared/shell.js?v=2"></script>
+<script src="../shared/shell.js?v=3"></script>
 <script src="../shared/toc.js?v=1"></script>
 <script src="kb.js"></script>
 </body>

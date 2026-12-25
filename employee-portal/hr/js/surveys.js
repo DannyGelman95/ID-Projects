@@ -20,7 +20,7 @@ function surveyRow(s) {
         st === "open" ? chip(taken ? tr("You answered") : tr("Waiting for your answer"), taken ? "ok" : "pink") : null),
       h("b", null, L(s.title)),
       s.description ? h("p", null, excerpt(L(s.description), 140)) : null,
-      h("div", { class: "rc-meta" }, tr("{n} questions", { n: s.questions.length }),
+      h("div", { class: "rc-meta" }, s.questions.length === 1 ? tr("1 question") : tr("{n} questions", { n: s.questions.length }),
         s.closes ? " · " + (st === "closed" ? tr("closed {d}", { d: shortDate(s.closes) }) : tr("closes {d}", { d: shortDate(s.closes) })) : "",
         isAdmin() || canSeeResults(s) ? " · " + tr("{n} of {t} answered", { n: n, t: total }) : "")));
 }

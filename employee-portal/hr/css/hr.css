@@ -2,7 +2,7 @@
    The top bar comes from shared/chrome.css; the tokens below are the ones it reads. */
 :root{
   --paper:#F6F7FD; --surface:#FFFFFF; --wash:#EEF0F9; --sunk:#E6E9F4;
-  --ink:#0E1222; --body:#2A2C38; --muted:#5A6178; --faint:#888A94;
+  --ink:#0E1222; --body:#2A2C38; --muted:#5A6178; --faint:#676D82;
   --line:#D6DAE8; --line-soft:#E3E6F3;
   --accent:#1C34B8; --accent-bright:#2B4BF2; --accent-ink:#16298F;
   --rose:#2B4BF2; --rosebg:#EEF1FF; --rosetx:#16298F;
@@ -16,10 +16,10 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#0C1020; --surface:#131930; --wash:#171D34; --sunk:#0E1326;
-  --ink:#E6EAFB; --body:#CBD1E8; --muted:#989BAA; --faint:#646C86;
+  --ink:#E6EAFB; --body:#CBD1E8; --muted:#989BAA; --faint:#8F96B0;
   --line:#2B2E3C; --line-soft:#222430;
   --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
-  --rose:#5670F7; --rosebg:#1D2440; --rosetx:#DCE2FF;
+  --rose:#4A63F0; --rosebg:#1D2440; --rosetx:#DCE2FF;
   --okbg:#16291F; --oktx:#8DE0BB; --amberbg:#2E2412; --ambertx:#F0C270; --bluebg:#14263D; --bluetx:#9CC5F5;
   --errbg:#2E1815; --err:#F0796B; --mutebg:#1A2137;
   --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
@@ -28,10 +28,10 @@
 }}
 :root[data-theme="dark"]{
   --paper:#0C1020; --surface:#131930; --wash:#171D34; --sunk:#0E1326;
-  --ink:#E6EAFB; --body:#CBD1E8; --muted:#989BAA; --faint:#646C86;
+  --ink:#E6EAFB; --body:#CBD1E8; --muted:#989BAA; --faint:#8F96B0;
   --line:#2B2E3C; --line-soft:#222430;
   --accent:#8FA2FF; --accent-bright:#B7C3FF; --accent-ink:#DCE2FF;
-  --rose:#5670F7; --rosebg:#1D2440; --rosetx:#DCE2FF;
+  --rose:#4A63F0; --rosebg:#1D2440; --rosetx:#DCE2FF;
   --okbg:#16291F; --oktx:#8DE0BB; --amberbg:#2E2412; --ambertx:#F0C270; --bluebg:#14263D; --bluetx:#9CC5F5;
   --errbg:#2E1815; --err:#F0796B; --mutebg:#1A2137;
   --chrome-bg:#161B33; --chrome-fg:#E3E8F8; --chrome-fg-soft:#AAB4DA;
@@ -68,7 +68,7 @@ p{margin:0 0 10px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- section tabs ---------- */
-.tabs{position:sticky; top:var(--stick,57px); z-index:50; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding:8px max(14px, calc((100vw - 1240px) / 2)); background:var(--surface); border-bottom:1px solid var(--line)}
+.tabs{position:sticky; top:var(--stick,57px); z-index:50; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding:8px max(20px, calc((100% - 1200px) / 2)); background:var(--surface); border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
 .tab{display:inline-flex; align-items:center; gap:7px; padding:0 14px; min-height:40px; border-radius:11px; color:var(--muted); text-decoration:none; font-weight:600; font-size:14px; white-space:nowrap}
 .tab:hover{color:var(--ink); background:var(--wash)}
@@ -126,12 +126,11 @@ p{margin:0 0 10px}
 .rc-top{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
 .rc-meta{display:flex; flex-wrap:wrap; align-items:center; gap:2px; font-size:12.5px; color:var(--faint)}
 .month{margin-bottom:22px}
-.month-h{font-size:13px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:6px 0 10px}
-[dir="rtl"] .month-h{letter-spacing:0}
+.month-h{font-size:14px; color:var(--muted); margin:6px 0 10px}
 .past{margin-top:20px}
 .past summary{cursor:pointer; font-weight:600; color:var(--muted); margin-bottom:10px}
 .dateblock{flex:0 0 56px; text-align:center; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--surface); line-height:1.15}
-.dateblock small{display:block; font-size:11px; font-weight:700; text-transform:uppercase; color:#fff; background:var(--rose); padding:3px 0}
+.dateblock small{display:block; font-size:11px; font-weight:700; color:#fff; background:var(--rose); padding:3px 0}
 .dateblock small:last-child{background:none; color:var(--muted); text-transform:none; font-weight:600}
 .dateblock b{display:block; font-size:22px; color:var(--ink); padding-top:3px}
 
@@ -147,15 +146,16 @@ p{margin:0 0 10px}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; font:600 14px/1.2 var(--sans); padding:9px 15px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; text-decoration:none; white-space:nowrap}
 .btn:hover{border-color:var(--accent); color:var(--ink)}
 .btn.sm{font-size:13px; padding:6px 11px; border-radius:9px}
-.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+.btn.primary{background:#2B4BF2; border-color:#2B4BF2; color:#fff}
+:root[data-theme="dark"] .btn.primary{background:var(--accent); border-color:var(--accent)}
 :root[data-theme="dark"] .btn.primary{color:#0E1222}
-.btn.primary:hover{background:var(--accent-bright); border-color:var(--accent-bright)}
+.btn.primary:hover{filter:brightness(1.08)}
 .btn.danger{background:var(--err); border-color:var(--err); color:#fff}
 .btn.danger-t{color:var(--err)}
 .btn.ghost{border-color:transparent; background:transparent}
 .btn.icon{padding:6px}
 .btn.pill{border-radius:999px}
-.btn.on, .btn.pill[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--surface)}
+.btn.on, .btn.pill[aria-pressed="true"]{background:color-mix(in srgb,var(--accent-bright) 14%,var(--surface)); border-color:color-mix(in srgb,var(--accent-bright) 38%,var(--line)); color:var(--accent-ink)}
 .btn:disabled{opacity:.45; cursor:not-allowed}
 .linklike{border:0; background:none; padding:0; margin-inline-start:8px; color:var(--accent-ink); font:inherit; font-size:12.5px; cursor:pointer; text-decoration:underline; text-underline-offset:2px}
 .seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; padding:2px; background:var(--surface)}
@@ -280,19 +280,19 @@ textarea.inp{resize:vertical; min-height:42px; line-height:1.5}
 .tablewrap{overflow-x:auto; padding:6px 10px}
 .tbl{width:100%; border-collapse:collapse; font-size:14px}
 .tbl th, .tbl td{text-align:start; padding:9px 8px; border-bottom:1px solid var(--line-soft); vertical-align:middle}
-.tbl th{font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted)}
+.tbl th{font-size:12.5px; color:var(--muted)}
 .tbl td.end{text-align:end; white-space:nowrap}
 .tbl .who{display:inline-flex; align-items:center; gap:8px}
 .tbl select{max-width:220px}
 
 /* ---------- people and recognition ---------- */
-.people{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px}
+.people{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr)); gap:12px}
 .pcard{margin:0; display:flex; flex-direction:column}
 .pc-top{display:flex; gap:12px; align-items:center}
 .pc-top div{display:flex; flex-direction:column; min-width:0}
 .pc-top b{color:var(--ink)}
 .pc-top span{font-size:13px}
-.pcard .facts dd{overflow:hidden; text-overflow:ellipsis}
+.pcard .facts dd{overflow-wrap:anywhere}
 .pcard .btn{align-self:flex-start; margin-top:auto}
 .cel{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
 .cel.row{flex-direction:row; flex-wrap:wrap; gap:10px 22px}
@@ -339,7 +339,8 @@ textarea.inp{resize:vertical; min-height:42px; line-height:1.5}
   .barrow{grid-template-columns:1fr 70px; }
   .barrow .barlabel{grid-column:1 / -1}
   .card{padding:14px}
-  .tab > span:not(.badge):not(.ic){display:none}
+  .tab:not(.on) > span:not(.badge):not(.ic){display:none}
+  .filters .inp{max-width:none; flex:1 1 100%}
   .tab{padding:12px 12px 10px}
   .facts{grid-template-columns:1fr; gap:0}
   .facts dd{margin-bottom:8px}

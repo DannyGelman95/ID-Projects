@@ -66,6 +66,8 @@ second token that only those people have.
 
 ## Icons and "Install on your phone"
 The five apps' icons are drawn once, in `shared/shell.js` (`ic`); the side rail and the home page's cards both use them (`IDPortal.appIcon`).
+
+Look and feel, the same on every page: the main button is solid cobalt; a chosen filter or section is a pill with a cobalt tint; numbers use the page font with tabular figures; no coloured edge strips and no all-capitals labels. On phones the rail becomes a labelled drawer, opened by the apps button that `shared/shell.js` puts at the start of the top bar, so page bars leave room there. What the rail offers (home, refresh, the other apps, the logo) isn't repeated in a page's own bar. After changing a file under `shared/`, raise its `?v=` number in the pages that load it.
 `shared/install.js` is the window behind "Install on your phone": steps for iPhone and Android and a QR code of the portal's
 own address with `?install=1`, which opens the same steps on the phone. The code is drawn in the browser (`vendor/qrcode.js`).
 

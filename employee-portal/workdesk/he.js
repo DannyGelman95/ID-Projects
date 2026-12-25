@@ -87,7 +87,7 @@ WDI18N.add({
 "Portal access": "גישה לפורטל",
 "Portal access — {name}": "גישה לפורטל — {name}",
 "Portal access saved.": "הגישה לפורטל נשמרה.",
-"Portal access decides which apps each person sees on the Employee Portal home page. Without a choice, it follows the WorkDesk role; ✎ changes it.": "הגישה לפורטל קובעת אילו יישומים כל אחד רואה בדף הבית של פורטל העובדים. כשלא נבחר דבר, היא נגזרת מהתפקיד ב-WorkDesk; ✎ משנה אותה.",
+"Portal access decides which apps each person sees on the Employee Portal home page. Without a choice, it follows the WorkDesk role; the pencil changes it.": "הגישה לפורטל קובעת אילו יישומים כל אחד רואה בדף הבית של פורטל העובדים. כשלא נבחר דבר, היא נגזרת מהתפקיד ב-WorkDesk; העיפרון משנה אותה.",
 "Change portal access": "שינוי הגישה לפורטל",
 "Change portal access for {name}": "שינוי הגישה לפורטל של {name}",
 "Use the role defaults": "ברירות המחדל של התפקיד",
@@ -1555,6 +1555,12 @@ WDI18N.add({
 "Select the work order this budget funds.": "בחרו את הזמנת העבודה שהתקציב מממן.",
 "That work order already has a budget. Edit it instead.": "להזמנת עבודה זו כבר יש תקציב. ערכו אותו.",
 "A project is funded by its work orders, so every budget belongs to one work order.": "פרויקט ממומן על ידי הזמנות העבודה שלו, ולכן כל תקציב שייך להזמנת עבודה אחת.",
+/* ---------------- table toolbar ---------------- */
+"Table options": "אפשרויות טבלה",
+"Sort, move columns, save views and reset": "מיון, הזזת עמודות, שמירת תצוגות ואיפוס",
+"Search this table…": "חיפוש בטבלה…",
+"In all columns": "בכל העמודות",
+"1 record": "רשומה אחת",
 "registered": "נרשם",
 "pending": "ממתין"
 });
