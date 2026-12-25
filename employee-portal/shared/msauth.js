@@ -53,11 +53,11 @@ var IDPMs = (function () {
       });
     });
   }
-  /* the same call the pages make to GitHub's API, answered by the portal's server */
+  /* the same call the pages make to GitHub's API, answered by the portal's server (a File is sent as it is) */
   function request(method, path, body, accept, signal) {
     function go(force) {
       return token(force).then(function (tok) {
-        return fetch(String(C.server.url).replace(/\/+$/, "") + path, { method: method, cache: "no-store", signal: signal, headers: { Authorization: "Bearer " + tok, Accept: accept || "application/json", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+        return fetch(String(C.server.url).replace(/\/+$/, "") + path, { method: method, cache: "no-store", signal: signal, headers: { Authorization: "Bearer " + tok, Accept: accept || "application/json", "Content-Type": "application/json" }, body: body instanceof Blob ? body : body ? JSON.stringify(body) : undefined });
       });
     }
     return go(false).then(function (r) { return r.status === 401 ? go(true) : r; });

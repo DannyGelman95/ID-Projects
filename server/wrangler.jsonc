@@ -9,6 +9,11 @@
   "vars": {
     "OWNER": "DannyGelman95", "REPO": "ID-Projects-Data", "BRANCH": "main", "DATA_FILE": "ID-Projects-Data.json",
     "TENANT_ID": "d2a7c5da-e78b-4c06-9f61-4715218ad3c0", "CLIENT_ID": "60167503-4ea8-4aa2-b941-116004b1a073",
-    "DOMAIN": "@id-projects.com", "ORIGINS": "https://dannygelman95.github.io"
-  }
+    "DOMAIN": "@id-projects.com", "ORIGINS": "https://dannygelman95.github.io",
+    // the only people who can change contracts and choose who else reads them (contracts.js)
+    "FOUNDERS": "inon.kanner@id-projects.com,danny.gelman@id-projects.com"
+  },
+  // contracts: schema.sql creates the tables
+  "d1_databases": [{ "binding": "CONTRACTS_DB", "database_name": "employee-portal-contracts", "database_id": "57d6a43e-635b-4d10-8dc1-c326613ac6dc" }],
+  "kv_namespaces": [{ "binding": "CONTRACTS_FILES", "id": "4ffa1dfbb85048cb8af6f6c4d468278b" }]
 }
