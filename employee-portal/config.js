@@ -41,6 +41,13 @@ var PORTAL_CONFIG = {
      IDWorkdesk1 and must choose their own at the first sign-in; after
      passwordDays the portal asks for a new one. 0 = passwords never expire. */
   signIn: "password",
+
+  /* The portal's own server (code: /server). With server.url and entra filled in, people can sign in
+     with their company Microsoft account and need no GitHub token on the device.
+       signIn "password"    the sign-in above; "Sign in with Microsoft" is offered next to it
+       signIn "microsoft"   Microsoft is the way in for everyone who has a company account
+     The choice is kept per device (shared/msauth.js). */
+  server: { url: "https://employee-portal.id-projects.workers.dev" },
   passwordDays: 90,
 
   /* Where the shared data lives. "github": ONE file, ID-Projects-Data.json, in the repository
@@ -60,8 +67,8 @@ var PORTAL_CONFIG = {
   dataBranch: PORTAL_CONFIG_BRANCH,
 
   entra: {
-    clientId: "",                 // Application (client) ID — one app registration for the whole portal
-    tenantId: ""                  // Directory (tenant) ID of the company domain
+    clientId: "60167503-4ea8-4aa2-b941-116004b1a073",   // Application (client) ID — one app registration for the whole portal
+    tenantId: "d2a7c5da-e78b-4c06-9f61-4715218ad3c0"    // Directory (tenant) ID of the company domain
   },
 
   workdesk: {
@@ -97,6 +104,14 @@ var PORTAL_CONFIG = {
 };
 
 /* ---- what each app reads (no need to edit below this line) ---- */
+/* PORTAL_MS: this device signs in with Microsoft, through the portal's server */
+var PORTAL_MS_READY = !!(PORTAL_CONFIG.storage === "github" && PORTAL_CONFIG.server.url && PORTAL_CONFIG.entra.clientId);
+var PORTAL_MS = PORTAL_MS_READY && (function () {
+  var v = null; try { v = localStorage.getItem("idp-portal-ms"); } catch (e) {}
+  return PORTAL_CONFIG.signIn === "microsoft" ? v !== "0" : v === "1";
+})();
+if (PORTAL_MS) { PORTAL_CONFIG.signIn = "microsoft"; PORTAL_CONFIG.pilot = []; PORTAL_CONFIG.expenses.repo = ""; }   // the server decides who gets in, and to what
+else if (PORTAL_CONFIG.storage === "github") { PORTAL_CONFIG.signIn = "password"; PORTAL_CONFIG.entra = { clientId: "", tenantId: "" }; }
 var PORTAL_DEMO = PORTAL_CONFIG.demoData !== false;
 var PORTAL_PILOT = (PORTAL_CONFIG.pilot || []).map(function (e) { return String(e).trim().toLowerCase(); });
 var WORKDESK_CONFIG = {

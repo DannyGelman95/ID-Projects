@@ -25,7 +25,7 @@ var Store = {
     if (!REMOTE) return;
     var s = this; clearTimeout(s.timer); s.timer = setTimeout(push, STORAGE === "github" ? 1500 : 700);
   },
-  label: function () { return STORAGE === "github" ? "GitHub" : STORAGE === "onedrive" ? "OneDrive" : tr("this browser"); }
+  label: function () { return IDPMs.on ? "I&D Projects" : STORAGE === "github" ? "GitHub" : STORAGE === "onedrive" ? "OneDrive" : tr("this browser"); }
 };
 
 function setState(st, err) { Store.state = st; Store.error = err || ""; if (window.paintSync) paintSync(); }
@@ -65,13 +65,17 @@ function readCache() {
 function backendId() { var g = CONFIG.github; return STORAGE === "github" ? g.owner + "/" + g.repo + "@" + g.branch + ":" + g.path : STORAGE === "onedrive" ? (CONFIG.onedrive.folderLink || CONFIG.onedrive.folderName) : "local"; }
 
 /* =================== GitHub =================== */
-function ghToken() { try { return localStorage.getItem(GH_TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function ghToken() { if (IDPMs.on) return "microsoft"; try { return localStorage.getItem(GH_TOKEN_KEY) || ""; } catch (e) { return ""; } }
 function ghRepo() { var g = CONFIG.github; return "/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo); }
 function ghFile() { var g = CONFIG.github; return (g.path ? g.path.replace(/\/+$/, "") + "/" : "") + CONFIG.onedrive.fileName; }
 function ghPath() { return ghRepo() + "/contents/" + ghFile().split("/").map(encodeURIComponent).join("/"); }
 function ghFetch(method, path, body, accept) {
   var tok = ghToken();
   if (!tok) { var e0 = new Error(tr("HR needs a GitHub access token on this device.")); e0.token = true; return Promise.reject(e0); }
+  if (IDPMs.on) {
+    var ac = window.AbortController ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, 20000) : 0;
+    return IDPMs.request(method, path, body, accept, ac ? ac.signal : undefined).then(function (r) { clearTimeout(t); return r; }, function () { clearTimeout(t); throw netError(Store.label()); });
+  }
   return tfetch(GITHUB_API + path, { method: method, cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
     .then(function (res) {
       if (res.status === 401) { var e = new Error(tr("GitHub refused the access token — it may have expired or been revoked.")); e.token = true; throw e; }

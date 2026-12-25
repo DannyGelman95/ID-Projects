@@ -320,7 +320,7 @@ function PortalHome(p) {
 
       h("div", { className: "hubfoot" },
         h("span", null, "I&D Projects Employee Portal · WorkDesk · Taskana · Knowledge Base · Human Resources · Business Expenses"),
-        h("span", null, WDCloud.remote ? (WDCloud.storage === "github" ? "Data: GitHub" : "Data: OneDrive") : "Data: this browser (demo)"))));
+        h("span", null, WDCloud.remote ? (window.IDPMs && IDPMs.on ? "Data: company server" : WDCloud.storage === "github" ? "Data: GitHub" : "Data: OneDrive") : "Data: this browser (demo)"))));
 }
 
 /* ---------- Management → People: portal access ---------- */

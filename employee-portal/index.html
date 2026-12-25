@@ -33,6 +33,7 @@
      (config.js decides where the data lives: this browser, GitHub or OneDrive) -->
 <script src="config.js"></script>
 <script src="shared/portal.js"></script>
+<script src="shared/msauth.js"></script>
 <script src="shared/datafile.js"></script>
 <script src="shared/shell.js?v=1"></script>
 <script>IDPortal.applyLang();</script>
@@ -19767,6 +19768,7 @@ function SignIn(p) {
               className: "ms", style: { width: "100%", minHeight: 44 },
               onClick: function () { if (WDCloud.entra) WDCloud.login(); else set(Object.assign({}, st, { mode: "ms", err: "" })); }
             }, "⊞  Sign in with Microsoft"),
+            PASSWORD_MODE && IDPMs.available ? h(Btn, { className: "ms", id: "use-ms", style: { width: "100%", minHeight: 44 }, onClick: function () { IDPMs.use(true); } }, "⊞  Sign in with Microsoft") : null,
             WDCloud.signInError ? h("div", { className: "banner err" }, h(Icon, { n: "warn", size: 15 }), WDCloud.signInError) : null,
             PASSWORD_MODE ? null : h("div", { className: "cap", style: { textAlign: "center" } }, "Microsoft Authenticator enforces the company MFA policy."),
 
@@ -19805,6 +19807,7 @@ function SignIn(p) {
             h("div", { className: "row", style: { justifyContent: "space-between", gap: 8 } },
               h("span", { className: "cap" }, "Language"),
               h(LangSwitch, { light: true })),
+            IDPMs.on ? h("div", { style: { textAlign: "center" } }, h(Btn, { kind: "t", sm: true, id: "use-pw", onClick: function () { IDPMs.use(false); } }, "Back to the password sign-in")) : null,
             WDCloud.entra || PASSWORD_MODE ? null : h("div", { className: "cap", style: { marginTop: 8, background: C.wash, padding: "7px 9px", borderRadius: 9 } },
               h("b", null, "Demo accounts"), " — password ", h("span", { className: "mono" }, "IDWorkdesk1"), ". Try ",
               h("span", { className: "mono" }, "danny.gelman" + DOMAIN), " (Project Manager) or ",

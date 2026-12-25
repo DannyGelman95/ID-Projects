@@ -186,11 +186,11 @@ function dataModal() {
   var keepUndo = function () { try { localStorage.setItem(BEFORE_RESTORE_KEY, sharedText(db)); } catch (e) {} };
   var where = remote
     ? h("div", { class: "where" }, icon("cloud"), h("div", { class: "grow" },
-        h("b", null, STORAGE === "github" ? tr("GitHub repository") : tr("OneDrive folder")), " ", f.webUrl ? h("a", { href: f.webUrl, target: "_blank", rel: "noopener noreferrer" }, f.name || whereName()) : (f.name || whereName()),
+        h("b", null, IDPMs.on ? "I&D Projects" : STORAGE === "github" ? tr("GitHub repository") : tr("OneDrive folder")), " ", IDPMs.on ? "" : f.webUrl ? h("a", { href: f.webUrl, target: "_blank", rel: "noopener noreferrer" }, f.name || whereName()) : (f.name || whereName()),
         h("div", { class: "small muted" }, CONFIG.onedrive.fileName + " · " + fmtBytes(Store.size || sharedText(db).length) + (files.length ? " · " + trn(files.length, "{n} attached file", "{n} attached files") : "") + " · " +
           (STORAGE === "github" ? tr("every save is a commit, so the branch history is the backup") : tr("a dated copy goes to backups/ once a day"))),
         h("div", { class: "small" }, syncStatus()),
-        STORAGE === "github" ? h("button", { class: "linklike small", onclick: function () { confirmBox(tr("Remove the GitHub token from this browser?"), tr("Taskana asks for a token again before it can open the data."), tr("Remove"), forgetGithubToken); } }, tr("Remove the GitHub token from this browser")) : null))
+        STORAGE === "github" && !IDPMs.on ? h("button", { class: "linklike small", onclick: function () { confirmBox(tr("Remove the GitHub token from this browser?"), tr("Taskana asks for a token again before it can open the data."), tr("Remove"), forgetGithubToken); } }, tr("Remove the GitHub token from this browser")) : null))
     : h("div", null,
         h("p", { class: "muted", style: { marginTop: 0 } }, tr("Standalone demo: Taskana keeps its data in this browser only. Choose a shared location under Connection settings. Download a backup to move it to another browser or keep a copy.")),
         h("div", { class: "meter-row" }, h("span", { class: "small" }, tr("Browser storage used: {u} of about {q}", { u: fmtBytes(used), q: fmtBytes(quota) }) + (files.length ? " · " + trn(files.length, "{n} attached file", "{n} attached files") : "")),

@@ -31,7 +31,22 @@ Settings are in `config.js`: `storage: "github"`, `github: {owner, repo}`, `data
 | office@id-projects.com | Operations | Operations role |
 | daniel.barak@id-projects.com | HR Manager | Employee role + HR admin |
 
-Only these four can sign in (`pilot` in `config.js`); add a person there and in Management → People.
+With the password sign-in only these four can sign in (`pilot` in `config.js`); add a person there and in Management → People.
+With the Microsoft sign-in everyone who has a company account can sign in (below).
+
+## Sign in with Microsoft
+Whoever has a company Microsoft account (`…@id-projects.com`) can sign in with it: "Sign in with Microsoft" on the
+sign-in screen. No GitHub token is needed on the device. The page then talks to the portal's own server
+(`server.url` in `config.js`; code in `/server`, a Cloudflare Worker) instead of GitHub. The server checks the
+Microsoft account, sends each person only what their role may see (`server/policy.js`) and refuses changes they may not make.
+- An account is matched to the person with the same email address, who keeps their role and data. Somebody new gets the Employee role at the
+  first sign-in; raise it in Management → People. To stop someone, block their Microsoft account or make them inactive in Management → People.
+- Rules in `policy.js` mirror the pages' own (`PERM` in `index.html` and the others). Change them together; `cd server && node --test` checks them.
+- `signIn: "password"` offers Microsoft next to the password sign-in; `"microsoft"` makes it the way in for everyone. The choice is kept per device.
+- The server's only secret is `GITHUB_TOKEN`: a fine-grained token for `ID-Projects-Data` only, **Contents: Read and write**. When it expires,
+  create a new one and replace it in Cloudflare → Workers → employee-portal → Settings → Variables and Secrets. Never put it in this repository.
+- To publish a change of the server: `cd server && npx wrangler deploy`. Merging to `main` publishes the pages only.
+- The protection is complete only when nobody else holds a GitHub token for the data repository: such a token still opens the whole file.
 
 ## Knowledge Base
 Topics and articles are added, edited and removed in the page itself (founders, Operations and HR admins edit;

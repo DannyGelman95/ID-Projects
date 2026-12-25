@@ -94,11 +94,12 @@ var Store = (function () {
   var C = (typeof PORTAL_CONFIG !== "undefined" && PORTAL_CONFIG) || {}, g = C.github || {};
   var remote = C.storage === "github" && g.owner && g.repo;
   var GH = "https://api.github.com";
-  function token() { try { return localStorage.getItem(IDPortal.GITHUB_TOKEN_KEY) || ""; } catch (e) { return ""; } }
+  function token() { try { return IDPMs.on ? "microsoft" : localStorage.getItem(IDPortal.GITHUB_TOKEN_KEY) || ""; } catch (e) { return ""; } }
   function fail(msg, extra) { var e = new Error(msg); Object.assign(e, extra || {}); return e; }
   function ghFetch(method, path, body, accept) {
     var tok = token();
     if (!tok) return Promise.reject(fail(T("noToken"), { token: true }));
+    if (IDPMs.on) return IDPMs.request(method, path, body, accept).catch(function () { throw fail("No connection to the portal's server.", { network: true }); });
     return fetch(GH + path, { method: method, cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { if (r.status === 401) throw fail("GitHub refused the access token — it may have expired. Sign in to WorkDesk to enter a new one.", { token: true }); return r; },
             function () { throw fail("No connection to GitHub.", { network: true }); });

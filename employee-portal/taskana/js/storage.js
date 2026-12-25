@@ -33,7 +33,7 @@ var Store = {
   pollNow: function () { poll(true); }
 };
 function backend() { return BACKENDS[STORAGE] || BACKENDS.onedrive; }
-function whereName() { return backend().label; }
+function whereName() { return IDPMs.on ? "I&D Projects" : backend().label; }
 
 /* ---------- device preferences: the Employee Portal's theme and language, the same in every part of the portal ---------- */
 function readPrefs() { return { theme: IDPortal.theme(), lang: IDPortal.lang() }; }
@@ -145,19 +145,20 @@ var ONEDRIVE = {
 };
 
 /* =================== GitHub (contents API) =================== */
-function ghToken() { try { return localStorage.getItem(GH_TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function ghToken() { if (IDPMs.on) return "microsoft"; try { return localStorage.getItem(GH_TOKEN_KEY) || ""; } catch (e) { return ""; } }
 function ghRepo() { var g = CONFIG.github; return "/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(g.repo); }
 function ghFile(name) { var g = CONFIG.github; return (g.path ? g.path.replace(/\/+$/, "") + "/" : "") + name; }
 function ghPath(name) { return ghRepo() + "/contents/" + ghFile(name).split("/").map(encodeURIComponent).join("/"); }
 function ghFetch(method, path, body, accept) {
   var tok = ghToken();
   if (!tok) { var e0 = new Error(tr("Taskana needs a GitHub access token on this device.")); e0.status = 401; e0.token = true; return Promise.reject(e0); }
-  return fetch(GITHUB_API + path, { method: method, cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
+  return (IDPMs.on ? IDPMs.request(method, path, body, accept) : fetch(GITHUB_API + path, { method: method, cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }))
     .then(function (res) {
+      if (IDPMs.on) return res;
       if (res.status === 401) { var e = new Error(tr("GitHub refused the access token — it may have expired or been revoked.")); e.status = 401; e.token = true; throw e; }
       if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0") { var e2 = new Error(tr("GitHub's hourly request limit was reached. Taskana tries again shortly.")); e2.network = true; throw e2; }
       return res;
-    }, function () { throw netError("GitHub"); });
+    }, function () { throw netError(whereName()); });
 }
 function ghJSON(method, path, body) {
   return ghFetch(method, path, body).then(function (res) { if (!res.ok) return httpError(res).then(function (e) { throw e; }); return res.status === 204 ? null : res.json(); });
@@ -415,7 +416,7 @@ function storeErrorScreen() {
     h("div", { class: "row", style: { marginTop: "12px" } },
       h("button", { class: "btn primary", onclick: function () { startRemote(); render(); } }, icon("undo"), tr("Try again")),
       h("button", { class: "btn ghost", onclick: signOut }, tr("Sign out")),
-      STORAGE === "github" ? h("button", { class: "btn ghost", onclick: function () { forgetGithubToken(); } }, tr("Use another token")) : null)
+      STORAGE === "github" && !IDPMs.on ? h("button", { class: "btn ghost", onclick: function () { forgetGithubToken(); } }, tr("Use another token")) : null)
   ]);
 }
 /* GitHub: each device needs a personal access token that may write to the repository */
