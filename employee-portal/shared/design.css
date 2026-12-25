@@ -76,6 +76,7 @@ html .btn:hover{background:var(--surface2); border-color:color-mix(in srgb,var(-
 html .btn:active{transform:translateY(1px); box-shadow:none}
 html .btn.p{border-color:transparent; box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 1px 2px rgba(181,96,14,.38)}
 html .btn.p:hover{border-color:transparent}
+html .btn.ms:hover{background:#000; color:#fff; border-color:#000}   /* Sign in with Microsoft: white text stays on black */
 html .btn.t,html .btn.t:hover{box-shadow:none; border-color:transparent}
 html .btn.d{border-color:var(--errline)}
 html .fld input,html .fld select,html .fld textarea,html .tblfilter{min-height:40px; border-radius:11px; border-color:var(--d-hair); transition:border-color .15s, box-shadow .15s}
