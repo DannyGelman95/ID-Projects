@@ -46,7 +46,7 @@ function wdBase() {
     return { id: t[0], name: t[1], leadUserId: t[2], department: t[3], color: t[4], code: t[5], description: "", contact: "", location: "", clientIds: [] };
   });
   var T0 = "2024-01-01T08:00:00.000Z";
-  db.clients = [{ id: "c-gal", name: "I&D Projects (internal)", initials: "IDP", isInternal: true, contactName: "", contactEmail: "", notes: "Red hours", isVerified: true, createdAt: T0 }];
+  db.clients = [{ id: "c-gal", name: "I&D Projects (internal)", initials: "IDP", isInternal: true, contactName: "", contactEmail: "", notes: "", isVerified: true, createdAt: T0 }];
   db.projects = [
     { id: "p-int1", clientId: "c-gal", name: "Internal — Administration", status: "Active", ownerUserId: "u-inon", startDate: "2024-01-01", endDate: null, isWoTracked: false, notes: "", isVerified: true, createdAt: T0 },
     { id: "p-int2", clientId: "c-gal", name: "Internal — Business Development", status: "Active", ownerUserId: "u-danny", startDate: "2024-01-01", endDate: null, isWoTracked: false, notes: "", isVerified: true, createdAt: T0 },
@@ -162,7 +162,7 @@ function addDemo(db) {
 
   /* time entries for the last 40 days — registered, as if migrated */
   var mk = function (o) {
-    return D({ id: uid("e"), date: o.d, type: o.type || "Work", start: o.s || "", end: o.e || "", red: o.red || 0, yellow: o.yellow || 0, blue: o.blue || 0, day: o.day || 0,
+    return D({ id: uid("e"), date: o.d, type: o.type || "Work", start: o.s || "", end: o.e || "", hours: o.h || 0, day: o.day || 0,
       assignee: o.u, clientId: o.c || null, projectId: o.p || null, workOrderId: o.w || null, taskId: o.t || null, client: "", project: "", workOrder: "", task: "",
       projectStatus: "", description: o.desc || "", notes: "", status: "registered", statusReason: "", submittedAt: null, approvedBy: null, approvedAt: null, decisionNote: "", migrated: true, softFlag: false });
   };
@@ -177,18 +177,18 @@ function addDemo(db) {
       if (!byId(db.users, u) || rnd() < 0.06) return;                 // the odd day off
       var rows = projOf[u], r = pick(rows), first = between(4, 6), isMgr = r[4] === u;
       if (isMgr) {
-        db.entries.push(mk({ d: ds, u: u, s: "09:00", e: hh(9 + first), blue: first, c: r[1], p: r[0], desc: "Project management — " + pick(["client sync", "planning", "budget review", "team review"]) }));
-        if (rnd() < 0.5) db.entries.push(mk({ d: ds, u: u, s: hh(10 + first), e: hh(12 + first), red: 2, c: "c-gal", p: "p-int1", desc: "Team administration" }));
+        db.entries.push(mk({ d: ds, u: u, s: "09:00", e: hh(9 + first), h: first, c: r[1], p: r[0], desc: "Project management — " + pick(["client sync", "planning", "budget review", "team review"]) }));
+        if (rnd() < 0.5) db.entries.push(mk({ d: ds, u: u, s: hh(10 + first), e: hh(12 + first), h: 2, c: "c-gal", p: "p-int1", desc: "Team administration" }));
       } else {
         var i1 = between(0, r[9].length - 1);
-        db.entries.push(mk({ d: ds, u: u, s: "09:00", e: hh(9 + first), yellow: first, c: r[1], p: r[0], w: r[10][i1 % 2], desc: pick(DESCS) + " — " + r[9][i1] }));
+        db.entries.push(mk({ d: ds, u: u, s: "09:00", e: hh(9 + first), h: first, c: r[1], p: r[0], w: r[10][i1 % 2], desc: pick(DESCS) + " — " + r[9][i1] }));
         var r2 = pick(rows), i2 = between(0, r2[9].length - 1), rest = 9 - first - between(0, 1);
-        if (rest > 0) db.entries.push(mk({ d: ds, u: u, s: hh(10 + first), e: hh(10 + first + rest), yellow: rest, c: r2[1], p: r2[0], w: r2[10][i2 % 2], desc: pick(DESCS) }));
+        if (rest > 0) db.entries.push(mk({ d: ds, u: u, s: hh(10 + first), e: hh(10 + first + rest), h: rest, c: r2[1], p: r2[0], w: r2[10][i2 % 2], desc: pick(DESCS) }));
       }
     });
     ["u-inon", "u-danny"].forEach(function (u) {
       if (!byId(db.users, u) || rnd() < 0.3) return;
-      db.entries.push(mk({ d: ds, u: u, s: "09:00", e: "13:00", red: 4, c: "c-gal", p: u === "u-inon" ? "p-int2" : "p-int1", desc: u === "u-inon" ? "Business development" : "Company administration" }));
+      db.entries.push(mk({ d: ds, u: u, s: "09:00", e: "13:00", h: 4, c: "c-gal", p: u === "u-inon" ? "p-int2" : "p-int1", desc: u === "u-inon" ? "Business development" : "Company administration" }));
     });
   }
   ["u-daniel", "u-danny"].forEach(function (u, i) {
@@ -208,7 +208,7 @@ function addDemo(db) {
   ];
   reqs.forEach(function (q) {
     if (!byId(db.users, q[0])) return;
-    var e = mk({ d: d2s(yd), u: q[0], s: q[3], e: q[4], yellow: 2 + (q[2] ? 1 : 0), c: q[2] ? q[2][1] : null, p: q[2] ? q[2][0] : null, w: q[2] ? q[2][10][0] : null, desc: q[5] });
+    var e = mk({ d: d2s(yd), u: q[0], s: q[3], e: q[4], h: 2 + (q[2] ? 1 : 0), c: q[2] ? q[2][1] : null, p: q[2] ? q[2][0] : null, w: q[2] ? q[2][10][0] : null, desc: q[5] });
     e.status = "pending"; e.statusReason = q[6]; e.submittedAt = nowISO(); e.migrated = false;
     if (!q[2]) { e.client = "Jordan Valley Water"; e.project = "New user guide (proposal)"; }
     db.entries.push(e);
@@ -222,7 +222,7 @@ function addDemo(db) {
       if (!byId(db.users, u)) return;
       for (var q = 0; q < 5; q++) {
         var pd = new Date(mon); pd.setDate(mon.getDate() + q);
-        db.planned.push(D({ id: uid("pl"), userId: u, date: d2s(pd), start: "09:00", end: "17:00", red: 0, yellow: 8, clientId: r[1], projectId: r[0], workOrderId: r[10][0], taskId: null, description: "Planned work on " + r[2] }));
+        db.planned.push(D({ id: uid("pl"), userId: u, date: d2s(pd), start: "09:00", end: "17:00", hours: 8, clientId: r[1], projectId: r[0], workOrderId: r[10][0], taskId: null, description: "Planned work on " + r[2] }));
       }
     });
   });

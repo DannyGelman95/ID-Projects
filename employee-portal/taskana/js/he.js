@@ -1189,7 +1189,7 @@ Object.assign(HE, {
 "This project's name, client, lead, dates, work orders and budget are managed in WorkDesk.": "השם, הלקוח, ראש הפרויקט, התאריכים, הזמנות העבודה והתקציב של הפרויקט מנוהלים ב-WorkDesk.",
 "Key & description": "מפתח ותיאור",
 "Budget & hours": "תקציב ושעות",
-"From WorkDesk: registered Yellow and Blue hours against the budget, and each person's hours bank (allowance) on this project.": "מתוך WorkDesk: שעות צהובות וכחולות שנרשמו מול התקציב, ובנק השעות (המכסה) של כל אחד בפרויקט הזה.",
+"From WorkDesk: registered hours against the budget, and each person's hours bank (allowance) on this project.": "מתוך WorkDesk: שעות שנרשמו מול התקציב, ובנק השעות (המכסה) של כל אחד בפרויקט הזה.",
 "Budget": "תקציב",
 "Whole project": "כל הפרויקט",
 "Hours banks": "בנקי שעות",

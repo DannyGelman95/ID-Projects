@@ -55,7 +55,7 @@ test("an employee can't raise themselves or touch others", () => {
     Object.assign(l.users.find((u) => u.id === "emp"), { role: "CEO", access: { expenses: true }, managerId: null, mobile: "050" });
     l.users.find((u) => u.id === "other").fullName = "X"; l.users = l.users.filter((u) => u.id !== "boss");
     l.entries.push({ id: "e9", assignee: "other", status: "registered", type: "Work" }, { id: "e2", assignee: "emp", type: "Work" });
-    l.entries.find((e) => e.id === "e3").red = 9; l.settings.weeklyHours = 1; l.dashboards.boss = {}; l.clients = [];
+    l.entries.find((e) => e.id === "e3").hours = 9; l.settings.weeklyHours = 1; l.dashboards.boss = {}; l.clients = [];
     l.audit.push({ id: "a9", actorId: "boss", action: "fake" });
   });
   const e = who(n, "emp");
