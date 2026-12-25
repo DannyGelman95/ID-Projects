@@ -25,7 +25,7 @@
   #boot b{color:#0E1222;font:700 16px system-ui,sans-serif;letter-spacing:.18em}
   #boot pre{max-width:640px;white-space:pre-wrap;text-align:left;color:#C0392B;font-size:12px}
 </style>
-<link rel="stylesheet" href="shared/design.css?v=2">
+<link rel="stylesheet" href="shared/design.css?v=3">
 </head>
 <body>
 <div id="root"></div>
@@ -35,7 +35,8 @@
 <script src="shared/portal.js"></script>
 <script src="shared/msauth.js"></script>
 <script src="shared/datafile.js"></script>
-<script src="shared/shell.js?v=1"></script>
+<script src="shared/shell.js?v=2"></script>
+<script src="shared/install.js?v=1"></script>
 <script>IDPortal.applyLang();</script>
 <script src="vendor/msal-browser.min.js"></script>
 <script src="workdesk/workdesk-cloud.js"></script>
@@ -18548,11 +18549,10 @@ var CSS = [
 ".tbl tbody tr:nth-child(even) td{background:var(--wash)}",
 ".tbl tbody tr:hover td{background:var(--hover)}",
 ".tbl tr.pend td{opacity:.62}",
-".tbl tr.pend td:first-child{box-shadow:inset 3px 0 0 var(--amber);opacity:1}",
+".tbl tr.pend td{background:var(--amberbg)}",
 ".tbl tr.canc td{opacity:.5;text-decoration:line-through}",
-".tbl tr.bover td:first-child{box-shadow:inset 3px 0 0 var(--err)}",
-"[dir=rtl] .tbl tr.bover td:first-child{box-shadow:inset -3px 0 0 var(--err)}",
-".tbl tr.canc td:first-child{box-shadow:inset 3px 0 0 var(--err);text-decoration:none}",
+".tbl tr.bover td{background:var(--errbg)}",
+".tbl tr.canc td:first-child{text-decoration:none}",
 ".tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}",
 /* the Hours column carries pills, so it reads left like every other value */
 ".tbl .hrs,.tbl th.hrs{text-align:left;white-space:nowrap}",
@@ -18687,7 +18687,7 @@ var CSS = [
 ".day>h5{margin:0;padding:7px 9px;font-size:12px;font-weight:700;background:var(--wash);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}",
 ".day>div{flex:1;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:5px}",
 ".day.today{border-color:var(--green);box-shadow:0 0 0 2px rgba(43,75,242,.3)}",
-".pcard{border-radius:9px;padding:6px 8px;font-size:11.5px;border-left:3px solid var(--teal);background:var(--wash);cursor:grab}",
+".pcard{border-radius:9px;padding:7px 9px;font-size:11.5px;background:color-mix(in srgb,var(--teal) 13%,var(--surface));cursor:grab}",
 
 /* ---- misc ---- */
 ".ms-list{max-height:262px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);position:absolute;z-index:40;min-width:246px;width:max-content;max-width:320px;box-shadow:0 14px 34px var(--shadow2);padding:6px;display:flex;flex-direction:column;gap:3px;margin-top:4px}",
@@ -18710,7 +18710,7 @@ var CSS = [
 ".filebox .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}",
 ".filebox .att{flex:0 0 auto}",
 ".teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}",
-".teamcard{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--green);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:250px}",
+".teamcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:250px}",
 ".teamdot{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}",
 ".teamname{font-size:15.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
 ".teamdesc{margin:0;font-size:13px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}",
@@ -21175,7 +21175,7 @@ function ApprovalsTab(p) {
     var pickable = a.status === "pending" && a.reason !== "Budget exceeded";
     var bud = e ? budgetFor(db, e.projectId, e.workOrderId) : null;
     var asg = e ? findAssignment(db, e.assignee, e.projectId, e.workOrderId) : null;
-    return h("div", { className: "panel pad col apcard", style: { gap: 8, borderInlineStart: "4px solid " + (a.status === "pending" ? C.amber : a.status === "approved" ? C.vacation : C.error) } },
+    return h("div", { className: "panel pad col apcard", style: { gap: 8 } },
       h("div", { className: "row", style: { gap: 8, flexWrap: "nowrap", alignItems: "flex-start" } },
         pickable ? h("input", { type: "checkbox", style: { marginTop: 8 }, checked: picked.indexOf(a.id) >= 0, onChange: function () { var n = picked.slice(); var i = n.indexOf(a.id); if (i >= 0) n.splice(i, 1); else n.push(a.id); setPicked(n); }, "aria-label": "Select request" }) : null,
         h("span", { className: "avatar" }, initialsOf(userName(db, a.requesterId))),
@@ -22420,7 +22420,7 @@ function saveBlob(blob, name) {
 var _qrWait = null;
 function loadQR() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
-  if (!_qrWait) _qrWait = loadScriptOnce("install/vendor/qrcode.js").then(function () {
+  if (!_qrWait) _qrWait = loadScriptOnce("vendor/qrcode.js").then(function () {
     if (!window.qrcode) throw new Error("The QR code library did not load.");
     return window.qrcode;
   }, function (e) { _qrWait = null; throw e; });
@@ -23692,7 +23692,7 @@ function TeamsPanel(p) {
     var loans = activeLoans(db, t.id);
     var mineT = canManageTeam(user, t);
     var color = t.color || TEAM_COLORS[0];
-    return h("div", { key: t.id, className: "teamcard", style: { borderTopColor: color } },
+    return h("div", { key: t.id, className: "teamcard" },
       h("div", { className: "row", style: { gap: 8, alignItems: "flex-start", flexWrap: "nowrap" } },
         h("span", { className: "teamdot", style: { background: color } }, initialsOf(t.name)),
         h("div", { className: "grow col", style: { gap: 2, minWidth: 0 } },
@@ -25376,8 +25376,8 @@ function MobileApp(p) {
    Pages lets a browser keep them for ten minutes), then the page reloads —
    with the latest data too. On a touch screen, pulling the page down from the
    top does the same; everywhere, the ⟳ button in the header. */
-var REFRESH_FILES = ["index.html", "config.js", "shared/portal.js", "shared/shell.js", "shared/design.css", "workdesk/workdesk-cloud.js", "workdesk/i18n.js", "workdesk/he.js",
-  "workdesk/workdesk-seed.js", "workdesk/portal-home.js", "manifest.webmanifest", "vendor/jsQR.js", "install/vendor/qrcode.js"];
+var REFRESH_FILES = ["index.html", "config.js", "shared/portal.js", "shared/shell.js", "shared/install.js", "shared/design.css", "workdesk/workdesk-cloud.js", "workdesk/i18n.js", "workdesk/he.js",
+  "workdesk/workdesk-seed.js", "workdesk/portal-home.js", "manifest.webmanifest", "vendor/jsQR.js", "vendor/qrcode.js"];
 var _refreshing = false;
 function refreshApp() {
   if (_refreshing) return;

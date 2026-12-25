@@ -15,7 +15,7 @@ document.documentElement.setAttribute("data-theme",v);}catch(e){}})();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cpath d='M78 34H42a10 10 0 00-10 10v152a10 10 0 0010 10h36' fill='none' stroke='%231F3A66' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M162 34h36a10 10 0 0110 10v152a10 10 0 01-10 10h-36' fill='none' stroke='%231F3A66' stroke-width='18' stroke-linecap='round'/%3E%3Cpath d='M148 92A44 44 0 10152 148V122H122' fill='none' stroke='%23F08A24' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
-<link rel="stylesheet" href="../shared/chrome.css?v=2">
+<link rel="stylesheet" href="../shared/chrome.css?v=3">
 <style>
 :root{
   --paper:#F6F7FD; --surface:#FFFFFF; --wash:#EEF1FF; --sunk:#E6E9F4;
@@ -134,10 +134,10 @@ article figure{margin:4px 0 20px}
 article figure img{display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:var(--surface)}
 article figure.phone img{max-width:260px}
 article figcaption{font-family:var(--sans); font-size:12.5px; color:var(--muted); margin-top:6px}
-.callout{border-radius:6px; padding:12px 16px; margin:0 0 18px; font-size:15.5px; border-inline-start:3px solid}
-.callout.note{background:var(--note-bg); color:var(--note-fg); border-color:var(--blue)}
-.callout.warn{background:var(--warn-bg); color:var(--warn-fg); border-color:var(--amber)}
-.callout.tip{background:var(--wash); color:var(--body); border-color:var(--accent)}
+.callout{border-radius:6px; padding:12px 16px; margin:0 0 18px; font-size:15.5px}
+.callout.note{background:var(--note-bg); color:var(--note-fg)}
+.callout.warn{background:var(--warn-bg); color:var(--warn-fg)}
+.callout.tip{background:var(--wash); color:var(--body)}
 .callout b{color:inherit}
 table{border-collapse:collapse; width:100%; font-family:var(--sans); font-size:14px; margin:0 0 18px}
 th,td{text-align:start; padding:8px 10px; border-bottom:1px solid var(--line)}
@@ -212,7 +212,7 @@ th{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--m
 .kbmsg{position:fixed;inset-block-end:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--chrome-bg);color:#fff;padding:9px 16px;border-radius:10px;font:600 13.5px var(--sans);opacity:0;pointer-events:none;transition:opacity .2s;z-index:3000}
 .kbmsg.on{opacity:1}.kbmsg.bad{background:var(--red)}
 </style>
-<link rel="stylesheet" href="../shared/design.css?v=2">
+<link rel="stylesheet" href="../shared/design.css?v=3">
 </head>
 <body>
 
@@ -247,7 +247,7 @@ th{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--m
 <script src="../shared/portal.js"></script>
 <script src="../shared/msauth.js"></script>
 <script src="../shared/datafile.js"></script>
-<script src="../shared/shell.js?v=1"></script>
+<script src="../shared/shell.js?v=2"></script>
 <script src="../shared/toc.js?v=1"></script>
 <script src="kb.js"></script>
 </body>
