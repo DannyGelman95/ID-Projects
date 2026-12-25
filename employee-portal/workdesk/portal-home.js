@@ -165,7 +165,7 @@ function weekHours(db, userId) {
   var d = new Date(); d.setDate(d.getDate() - d.getDay());
   var from = d2s(d);
   return db.entries.filter(function (e) { return e.assignee === userId && e.date >= from && (e.status === "registered" || e.status === "locked"); })
-    .reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
+    .reduce(function (a, e) { return a + workHrs(e); }, 0);
 }
 /* what Taskana last stored in this browser, seen from this person */
 function taskanaSummary(user) {

@@ -382,7 +382,7 @@ function pageProject(id) {
           }), ts.length ? null : h("div", { class: "empty" }, tr("No tasks yet."))),
         h("div", { class: "grid", style: { alignContent: "start" } },
           wdOn && (budgets.length || banks.length) ? h("section", { class: "card pad", id: "wd-hours" }, h("h2", null, tr("Budget & hours")),
-            h("p", { class: "muted small", style: { marginTop: 0 } }, tr("From WorkDesk: registered Yellow and Blue hours against the budget, and each person's hours bank (allowance) on this project.")),
+            h("p", { class: "muted small", style: { marginTop: 0 } }, tr("From WorkDesk: registered hours against the budget, and each person's hours bank (allowance) on this project.")),
             budgets.length ? [h("h3", null, tr("Budget")), budgets.map(function (b) { return budgetLine(b, b.scope === "wo" ? b.label : tr("Whole project")); })] : null,
             banks.length ? [h("h3", { style: { marginTop: "12px" } }, isManager() ? tr("Hours banks") : tr("Your hours bank")), banks.map(function (x) { return allowanceLine(x.a, userName(x.id)); })] : null) : null,
           h("section", { class: "card pad" }, h("h2", null, tr("Details")),
