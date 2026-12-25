@@ -314,7 +314,7 @@ function pageClients() {
       var ts = db.tasks.filter(function (t) { return ps.some(function (p) { return p.id === t.projectId; }); });
       return h("article", clickable({ class: "card pad clientcard", "aria-label": c.name }, function () { go("clients/" + c.id); }),
         h("div", { class: "row", style: { marginBottom: "8px" } }, h("span", { class: "avatar lg sq", style: { background: colorFor(c.id) } }, (c.code || "?").slice(0, 3)),
-          h("div", { style: { flex: 1, minWidth: 0 } }, h("b", null, c.name), h("div", { class: "muted small" }, c.industry || (c.fromWorkdesk === false ? tr("Not in WorkDesk") : "—")))),
+          h("div", { style: { flex: 1, minWidth: 0 } }, h("b", null, c.name), c.industry || c.fromWorkdesk === false ? h("div", { class: "muted small" }, c.industry || tr("Not in WorkDesk")) : null)),
         h("div", { class: "small muted", style: { marginBottom: "10px" } }, trn(ps.length, "{n} project", "{n} projects") + " · " + trn(ts.filter(function (t) { return t.status !== "Done"; }).length, "{n} open task", "{n} open tasks")),
         progress(ts),
         h("div", { style: { marginTop: "10px" } }, ps.map(function (p) {

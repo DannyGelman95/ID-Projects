@@ -37,12 +37,13 @@
     kb: '<path d="M12 6.3C10 4.7 7 4 3.6 4.2A.6.6 0 0 0 3 4.8v12.6c0 .3.3.6.6.6 3.4-.2 6.4.5 8.4 2z" fill="currentColor" fill-opacity=".26"/><path d="M12 6.3c2-1.6 5-2.3 8.4-2.1.3 0 .6.3.6.6v12.6c0 .3-.3.6-.6.6-3.4-.2-6.4.5-8.4 2"/><path d="M15.3 9.3c.9-.3 1.7-.5 2.6-.6M15.3 13c.9-.3 1.7-.5 2.6-.6"/>',
     hr: '<circle cx="9" cy="7.6" r="3.6" fill="currentColor" fill-opacity=".26"/><path d="M2.5 20c.3-3.9 3-6 6.5-6s6.2 2.1 6.5 6z" fill="currentColor" fill-opacity=".26"/><path d="M15.6 4.2a3.6 3.6 0 0 1 0 6.8M18.3 14.7c1.9.9 3 2.7 3.2 5.3"/>',
     ex: '<path d="M4.5 4.7A1.7 1.7 0 0 1 6.2 3h11.6a1.7 1.7 0 0 1 1.7 1.7V21l-2.5-1.7-2.5 1.7-2.5-1.7L9.5 21 7 19.3 4.5 21z" fill="currentColor" fill-opacity=".26"/><path d="M8.5 8h7M8.5 11.7h7M8.5 15.4h3.5"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M4.6 7.4l2.2 1.3M17.2 15.3l2.2 1.3M4.6 16.6l2.2-1.3M17.2 8.7l2.2-1.3"/>',
+    gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.2L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4.2L20 15M20 20v-5h-5"/>',
     out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
   };
   function svg(p, cls) { return '<svg class="' + (cls || "gs-i") + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>"; }
+  function lbl(s) { return '<span class="gs-lbl">' + esc(s) + "</span>"; }
   var APPS = [
     { id: "home", c: "#EEF1FF", en: "Employee Portal", he: "פורטל העובדים", url: "index.html", key: null },
     { id: "wd", c: "#8FA2FF", en: "WorkDesk", he: "WorkDesk", url: "index.html#/workdesk", key: "workdesk" },
@@ -63,7 +64,9 @@
   /* ---------- styles ---------- */
   var css = [
     "html.gs-on body{padding-inline-start:68px !important}",
-    "html.gs-on .topbar .iconlink{display:none}",
+    /* what the rail already offers isn't repeated in the page's own bar */
+    "html.gs-on .topbar .iconlink,html.gs-on #to-portal,html.gs-on #refresh-btn,html.gs-on .topbar a.iconbtn[href^=kb]{display:none !important}",
+    "html.gs-on .topbar .wordmark svg,html.gs-on .topbar .brand>svg,html.gs-on .hubtop .brand>svg,html.gs-on .mtop>svg,html.gs-on .side .brand>svg{display:none}",
     ".gs-rail{position:fixed;inset-block:0;inset-inline-start:0;width:68px;background:#0E1222;color:#EEF1FF;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;z-index:900;font-family:'Heebo',system-ui,sans-serif;box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}",
     "[dir=rtl] .gs-rail{box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}",
     ".gs-rail a,.gs-rail button{position:relative;width:44px;height:44px;border-radius:13px;border:0;background:transparent;color:var(--c,#EEF1FF);display:grid;place-items:center;cursor:pointer;text-decoration:none;padding:0}",
@@ -81,16 +84,23 @@
     ".gs-fab{position:fixed;inset-block-start:10px;inset-inline-end:10px;z-index:900;width:38px;height:38px;border-radius:11px;border:1px solid rgba(128,140,160,.45);background:rgba(255,255,255,.85);color:#0E1222;display:grid;place-items:center;cursor:pointer;padding:0}",
     ":root[data-theme=dark] .gs-fab{background:rgba(20,27,39,.9);color:#EEF1FF}",
     ".gs-fab svg{width:18px;height:18px}.gs-fab.gs-spin svg{animation:gs-spin .6s linear}",
+    ".gs-lbl{display:none}",
     ".gs-menu{display:none}",
-    "@media (max-width:860px){html.gs-on body{padding-inline-start:0 !important}.gs-rail{transform:translateX(-100%);transition:transform .2s}[dir=rtl] .gs-rail{transform:translateX(100%)}html.gs-open .gs-rail{transform:none}.gs-menu{display:grid;position:fixed;inset-block-end:14px;inset-inline-start:12px;z-index:901;width:46px;height:46px;border-radius:50%;border:0;background:#0E1222;color:#fff;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;padding:0}.gs-menu svg{width:22px;height:22px}.gs-scrim{position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:899}}",
+    /* phones: the rail is a labelled drawer, opened from the apps button at the start of the top bar */
+    "@media (max-width:860px){html.gs-on body{padding-inline-start:0 !important}",
+    ".gs-rail{width:min(280px,82vw);align-items:stretch;gap:4px;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));overflow-y:auto;visibility:hidden;transform:translateX(-100%);transition:transform .22s cubic-bezier(.2,.7,.2,1),visibility .22s}[dir=rtl] .gs-rail{transform:translateX(100%)}html.gs-open .gs-rail{transform:none;visibility:visible}",
+    ".gs-rail a,.gs-rail button,.gs-rail .gs-logo{width:auto;height:auto;min-height:48px;display:flex;align-items:center;gap:14px;padding:0 12px;text-align:start;font:600 15px 'Heebo',system-ui,sans-serif}.gs-rail .gs-logo{padding:0 8px;margin-bottom:10px;font-size:16px;font-weight:700}",
+    ".gs-rail .gs-i,.gs-rail .gs-logo svg{flex:none}.gs-rail .gs-lbl{display:block;color:#EEF1FF}.gs-rail [data-gstip]::after{display:none !important}",
+    ".gs-menu{display:grid;position:fixed;inset-block-start:max(10px,calc(env(safe-area-inset-top) + 2px));inset-inline-start:calc(10px + env(safe-area-inset-left));z-index:61;width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:#fff;place-items:center;cursor:pointer;padding:0}body:has(#app .side) .gs-menu{background:#0E1222;z-index:30}.gs-menu:active{background:rgba(255,255,255,.14)}.gs-menu:focus-visible{outline:2px solid #8FA2FF;outline-offset:-2px}.gs-menu svg{width:23px;height:23px}",
+    "html.gs-on .topbar:not(:has(.topbar-in)),html.gs-on .topbar-in,html.gs-on .hubtop,html.gs-on .mtop,html.gs-on .top:not(ol){padding-inline-start:calc(60px + env(safe-area-inset-left)) !important}html.gs-on .topbar-in .search{margin-inline-start:-46px}",
+    ".gs-scrim{position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:899}}",
     /* settings dialog */
     "dialog.gs-dlg{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--panel,var(--card,var(--surface,#fff)));color:var(--ink,#0E1222);box-shadow:0 30px 80px -20px rgba(0,0,0,.45);font-family:'Heebo',system-ui,sans-serif;font-size:14.5px;overflow:auto;z-index:1000}",
     "dialog.gs-dlg::backdrop{background:rgba(10,16,28,.5)}",
     ".gs-dlg h2{margin:0;font-size:19px;font-weight:700;padding:18px 22px 4px}",
-    ".gs-dlg h3{margin:0;padding:14px 22px 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#81879E;font-weight:700}",
-    "[dir=rtl] .gs-dlg h3{letter-spacing:0;text-transform:none;font-size:13px}",
+    ".gs-dlg h3{margin:0;padding:14px 22px 2px;font-size:13px;color:var(--muted,#5A6178);font-weight:700}",
     ".gs-row{display:flex;align-items:center;gap:14px;padding:11px 22px;border-bottom:1px solid rgba(128,140,160,.18)}",
-    ".gs-row .gs-t{flex:1;display:flex;flex-direction:column;line-height:1.35}.gs-row small{color:#81879E}",
+    ".gs-row .gs-t{flex:1;display:flex;flex-direction:column;line-height:1.35}.gs-row small{color:var(--muted,#5A6178)}",
     ".gs-seg{display:inline-flex;border:1px solid rgba(128,140,160,.4);border-radius:11px;overflow:hidden}",
     ".gs-seg button{border:0;background:transparent;color:inherit;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}",
     ".gs-seg button[aria-pressed=true]{background:#2B4BF2;color:#fff}",
@@ -127,25 +137,27 @@
     var cur = here(), h = "";
     APPS.forEach(function (a) {
       var ok = allowed(a, acc), name = t(a.en, a.he);
-      if (a.id === "home") h += '<a class="gs-logo" href="' + esc(urlOf(a)) + '" data-gstip="' + esc(t("Back to the Employee Portal", "חזרה לפורטל העובדים")) + '" aria-label="' + esc(t("I&D Projects Employee Portal, home", "פורטל העובדים של I&D Projects, דף הבית")) + '"' + (cur === "home" ? ' aria-current="page"' : "") + ">" + MARK + "</a>";
-      else if (ok) h += '<a href="' + esc(urlOf(a)) + '" style="--c:' + a.c + '" data-gstip="' + esc(name) + '" aria-label="' + esc(name) + '"' + (cur === a.id ? ' aria-current="page"' : "") + ">" + svg(ic[a.id]) + "</a>";
-      else h += '<button type="button" class="off" style="--c:' + a.c + '" data-gstip="' + esc(name + " · " + t("no access", "אין הרשאה")) + '" aria-label="' + esc(name + ", " + t("no access", "אין הרשאה")) + '" aria-disabled="true">' + svg(ic.lock) + "</button>";
+      if (a.id === "home") h += '<a class="gs-logo" href="' + esc(urlOf(a)) + '" data-gstip="' + esc(t("Back to the Employee Portal", "חזרה לפורטל העובדים")) + '" aria-label="' + esc(t("I&D Projects Employee Portal, home", "פורטל העובדים של I&D Projects, דף הבית")) + '"' + (cur === "home" ? ' aria-current="page"' : "") + ">" + MARK + lbl(name) + "</a>";
+      else if (ok) h += '<a href="' + esc(urlOf(a)) + '" style="--c:' + a.c + '" data-gstip="' + esc(name) + '" aria-label="' + esc(name) + '"' + (cur === a.id ? ' aria-current="page"' : "") + ">" + svg(ic[a.id]) + lbl(name) + "</a>";
+      else h += '<button type="button" class="off" style="--c:' + a.c + '" data-gstip="' + esc(name + " · " + t("no access", "אין הרשאה")) + '" aria-label="' + esc(name + ", " + t("no access", "אין הרשאה")) + '" aria-disabled="true">' + svg(ic.lock) + lbl(name) + "</button>";
     });
     h += '<span class="gs-sp"></span>';
-    h += '<button type="button" id="gs-rf" data-gstip="' + esc(t("Refresh", "רענון")) + '" aria-label="' + esc(t("Refresh", "רענון")) + '">' + svg(ic.refresh) + "</button>";
-    h += '<button type="button" id="gs-set" data-gstip="' + esc(t("Settings", "הגדרות")) + '" aria-label="' + esc(t("Settings", "הגדרות")) + '">' + svg(ic.gear) + "</button>";
-    h += '<button type="button" id="gs-out" data-gstip="' + esc(t("Log out", "התנתקות")) + '" aria-label="' + esc(t("Log out", "התנתקות")) + '">' + svg(ic.out) + "</button>";
+    h += '<button type="button" id="gs-rf" data-gstip="' + esc(t("Refresh", "רענון")) + '" aria-label="' + esc(t("Refresh", "רענון")) + '">' + svg(ic.refresh) + lbl(t("Refresh", "רענון")) + "</button>";
+    h += '<button type="button" id="gs-set" data-gstip="' + esc(t("Settings", "הגדרות")) + '" aria-label="' + esc(t("Settings", "הגדרות")) + '">' + svg(ic.gear) + lbl(t("Settings", "הגדרות")) + "</button>";
+    h += '<button type="button" id="gs-out" data-gstip="' + esc(t("Log out", "התנתקות")) + '" aria-label="' + esc(t("Log out", "התנתקות")) + '">' + svg(ic.out) + lbl(t("Log out", "התנתקות")) + "</button>";
     if (!rail) { rail = document.createElement("nav"); rail.className = "gs-rail"; document.body.appendChild(rail); }
     rail.setAttribute("aria-label", t("Apps", "יישומים")); rail.innerHTML = h; document.documentElement.classList.add("gs-on");
     rail.querySelector("#gs-rf").onclick = function () { refresh(this); };
-    rail.querySelector("#gs-set").onclick = openSettings;
+    rail.querySelector("#gs-set").onclick = function () { shut(); openSettings(); };
     rail.querySelector("#gs-out").onclick = function () { var same = here() === "home" || here() === "wd"; G.signOut(ROOT); if (same) setTimeout(function () { location.reload(); }, 60); };
     rail.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { document.documentElement.classList.remove("gs-open"); if (scrim) { scrim.remove(); scrim = null; } setTimeout(function () { lastKey = ""; build(); }, 50); }); });
-    if (!menuBtn) { menuBtn = document.createElement("button"); menuBtn.type = "button"; menuBtn.className = "gs-menu"; menuBtn.innerHTML = svg('<path d="M4 7h16M4 12h16M4 17h16"/>', "");
+    if (!menuBtn) { menuBtn = document.createElement("button"); menuBtn.type = "button"; menuBtn.className = "gs-menu"; menuBtn.innerHTML = svg('<rect x="3.5" y="3.5" width="7" height="7" rx="2.2" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2.2"/>', "");
       menuBtn.onclick = function () { var o = document.documentElement.classList.toggle("gs-open"); if (o) { scrim = document.createElement("div"); scrim.className = "gs-scrim"; scrim.onclick = function () { document.documentElement.classList.remove("gs-open"); scrim.remove(); scrim = null; }; document.body.appendChild(scrim); } else if (scrim) { scrim.remove(); scrim = null; } };
       document.body.appendChild(menuBtn); }
     menuBtn.setAttribute("aria-label", t("Apps", "יישומים"));
   }
+  function shut() { document.documentElement.classList.remove("gs-open"); if (scrim) { scrim.remove(); scrim = null; } }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") shut(); });
   function clearRail() { if (rail) { rail.remove(); rail = null; } if (menuBtn) { menuBtn.remove(); menuBtn = null; } document.documentElement.classList.remove("gs-on", "gs-open"); }
 
   /* ---------- settings ---------- */

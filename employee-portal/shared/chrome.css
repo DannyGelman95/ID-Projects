@@ -8,20 +8,20 @@
 /* ---------- top bar ---------- */
 .topbar{
   position:sticky; top:0; z-index:60;
-  background:#0E1222; color:#E3E8F8; font-family:var(--sans);
+  background:#0E1222; color:#E3E8F8; font-family:var(--sans); padding-top:env(safe-area-inset-top);
 }
-.topbar-in{max-width:1400px; margin:0 auto; padding:7px 20px; min-height:54px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px}
+.topbar-in{max-width:1400px; margin:0 auto; padding:8px 20px; min-height:64px; box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px}
 .topbar .wordmark{display:flex; align-items:center; gap:10px; margin:0; flex:0 0 auto; text-decoration:none}
-.topbar .wordmark svg{width:32px; height:25px; flex:0 0 auto}
-.topbar .wordmark b{display:block; font-family:var(--sans); font-weight:700; font-size:17px; letter-spacing:.16em; color:#fff; line-height:1}
-.topbar .wordmark small{display:block; font-family:var(--sans); font-size:11px; letter-spacing:.05em; color:#8D99C7; margin-top:3px; white-space:nowrap}
+.topbar .wordmark svg{width:32px; height:32px; flex:0 0 auto}
+.topbar .wordmark b{display:block; font-family:var(--sans); font-weight:700; font-size:16px; letter-spacing:.02em; color:#fff; line-height:1.15}
+.topbar .wordmark small{display:block; font-family:var(--sans); font-size:11.5px; letter-spacing:.01em; color:#A6B0D8; margin-top:2px; white-space:nowrap}
 .topbar .search{flex:1 1 320px; max-width:620px; margin-inline:auto; position:relative; align-self:center}
 .topbar .search input{
   width:100%; font-family:var(--sans); font-size:14.5px; padding-block:7px; padding-inline:36px 12px;
   border-radius:9px; border:1px solid #2E3244; background:#0E1522; color:#E3E8F8;
 }
 .topbar .search input::placeholder{color:#8087A2}
-.topbar .search input:focus{outline:2px solid #FF6B4A; outline-offset:1px}
+.topbar .search input:focus{outline:2px solid #8FA2FF; outline-offset:1px}
 .topbar .search .ic{position:absolute; inset-inline-start:12px; top:50%; transform:translateY(-50%); color:#8087A2; pointer-events:none; display:flex}
 .topbar .tools{margin-inline-start:auto; display:flex; align-items:center; gap:6px; flex:0 0 auto}
 .topbar .who{font-size:12.5px; color:var(--chrome-fg-soft); white-space:nowrap; margin-inline-end:6px}
@@ -30,23 +30,33 @@
   width:32px; height:32px; display:grid; place-items:center; flex:0 0 auto;
   border-radius:8px; color:#E3E8F8; text-decoration:none;
 }
-.iconlink:hover{background:rgba(255,255,255,.1); color:#FF6B4A}
+.iconlink:hover{background:rgba(255,255,255,.1); color:#fff}
 .iconlink svg{width:18px; height:18px; display:block}
 .topbar .sep{width:1px; height:20px; background:rgba(255,255,255,.18); margin-inline:4px}
 /* the language and theme buttons: the same on every page */
-.topbar .langbtn{flex:0 0 auto; border:1px solid var(--chrome-fg-soft); background:transparent; color:var(--chrome-fg); border-radius:999px; padding:3px 10px; font-family:var(--sans); font-size:12px; line-height:1.4; cursor:pointer}
-.topbar .langbtn:hover{border-color:#FF6B4A; color:#FF6B4A}
+.topbar .langbtn{flex:0 0 auto; border:1px solid var(--chrome-fg-soft); background:transparent; color:var(--chrome-fg); border-radius:999px; padding:5px 13px; font-family:var(--sans); font-size:12.5px; font-weight:600; line-height:1.4; cursor:pointer}
+.topbar .langbtn:hover{border-color:#fff; color:#fff}
 .topbar .themebtn{
-  flex:0 0 auto; width:26px; height:26px; border-radius:999px; cursor:pointer;
+  flex:0 0 auto; width:32px; height:32px; border-radius:999px; cursor:pointer;
   border:1px solid var(--chrome-fg-soft); background:transparent; color:var(--chrome-fg);
   display:grid; place-items:center; font-size:13px; line-height:1; padding:0;
 }
-.topbar .themebtn:hover{border-color:#FF6B4A; color:#FF6B4A}
+.topbar .themebtn:hover{border-color:#fff; color:#fff}
 
 @media (max-width:860px){
   .topbar .who{display:none}
   .topbar .search{order:3; flex-basis:100%; max-width:none}
+  .topbar-in{gap:8px; padding-inline-end:12px}
+  .topbar .sep{display:none}
 }
+
+/* ---------- selects: one quiet chevron, with room around it ---------- */
+select{
+  appearance:none; -webkit-appearance:none; cursor:pointer; background-repeat:no-repeat !important; background-size:11px 7px !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%237F87A3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-position:right 12px center !important; padding-inline-end:32px !important;
+}
+[dir="rtl"] select{background-position:left 12px center !important}
 
 /* ---------- page layout: the contents column and the text ---------- */
 .layout{display:grid; grid-template-columns:240px minmax(0,1fr); gap:40px; align-items:start}
@@ -57,8 +67,7 @@
   scrollbar-width:thin;
 }
 .toc:empty{display:none}
-.toc h2{font-family:var(--sans); font-size:11px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
-[dir="rtl"] .toc h2{letter-spacing:0; text-transform:none; font-size:12px}
+.toc h2{font-family:var(--sans); font-size:13px; font-weight:600; color:var(--muted); margin:0 0 8px}
 .toc ol{list-style:none; margin:0 0 22px; padding:0; display:grid; gap:2px}
 .toc li{margin:0}
 .toc a{

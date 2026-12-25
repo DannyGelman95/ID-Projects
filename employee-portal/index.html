@@ -25,7 +25,7 @@
   #boot b{color:#0E1222;font:700 16px system-ui,sans-serif;letter-spacing:.18em}
   #boot pre{max-width:640px;white-space:pre-wrap;text-align:left;color:#C0392B;font-size:12px}
 </style>
-<link rel="stylesheet" href="shared/design.css?v=3">
+<link rel="stylesheet" href="shared/design.css?v=4">
 </head>
 <body>
 <div id="root"></div>
@@ -35,7 +35,7 @@
 <script src="shared/portal.js"></script>
 <script src="shared/msauth.js"></script>
 <script src="shared/datafile.js"></script>
-<script src="shared/shell.js?v=2"></script>
+<script src="shared/shell.js?v=3"></script>
 <script src="shared/install.js?v=1"></script>
 <script>IDPortal.applyLang();</script>
 <script src="vendor/msal-browser.min.js"></script>
@@ -17738,7 +17738,7 @@ function AttachmentLinks(p) {
     return h("button", {
       key: i, type: "button", className: "btn sm t", title: "Open " + a.name,
       onClick: function (ev) { ev.stopPropagation(); openAttachment(a); }
-    }, "\ud83d\udcce ", a.name);
+    }, h(Icon, { n: "clip", size: 14 }), a.name);
   }));
 }
 
@@ -18316,7 +18316,7 @@ var CSS = [
 /* the dark chrome bar stays dark in both themes, so text on it is always light */
 "--chrome:#0E1222;--chrometx:#FFFFFF;--chromedim:#C6CCE6;--chromesoft:#B0B8DA;",
 "--ovl:rgba(14,18,34,.45);--shadow:rgba(14,18,34,.05);--shadow2:rgba(14,18,34,.18);",
-"--font:'Heebo','Segoe UI',Arial,sans-serif;--head:'Rubik','Heebo','Segoe UI',Arial,sans-serif;--mono:'Noto Sans Mono','Cascadia Mono','Consolas',ui-monospace,monospace;",
+"--font:'Heebo','Segoe UI',Arial,sans-serif;--head:'Rubik','Heebo','Segoe UI',Arial,sans-serif;--mono:var(--font);",
 "color-scheme:light;}",
 
 /* ---- dark theme: explicit choice, and the system default when nothing is chosen ---- */
@@ -18360,11 +18360,11 @@ var CSS = [
 ".topbar{display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--chrome);color:var(--chrometx);flex:0 0 auto}",
 ".brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.16em;font-size:14px}",
 ".brand .mark{width:30px;height:26px;flex:0 0 auto}",
-".brand small{display:block;letter-spacing:.04em;font-weight:400;font-size:10px;color:var(--chromesoft);text-transform:none}",
+".brand small{display:block;letter-spacing:.02em;font-weight:400;font-size:11.5px;color:var(--chromesoft);text-transform:none}",
 ".spacer{flex:1}",
 ".who{display:flex;align-items:center;gap:9px;font-size:13px}",
 ".avatar{width:32px;height:32px;border-radius:50%;background:var(--green);color:var(--onlight);display:grid;place-items:center;font-weight:700;font-size:12px;flex:0 0 auto}",
-".rolechip{background:rgba(43,75,242,.18);color:var(--green);border:1px solid rgba(43,75,242,.45);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}",
+".rolechip{background:rgba(143,162,255,.16);color:#C9D2FF;border:1px solid rgba(143,162,255,.32);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}",
 ".iconbtn{min-width:44px;min-height:44px;display:grid;place-items:center;background:transparent;border:0;color:#D7DBEC;border-radius:10px;cursor:pointer;font-size:16px}",
 ".iconbtn:hover{background:rgba(255,255,255,.1);color:#fff}",
 ".iconbtn:disabled{opacity:.3;cursor:default;background:transparent}",
@@ -18379,7 +18379,7 @@ var CSS = [
 ".tab{position:relative;background:transparent;border:0;color:var(--chromedim);padding:9px 15px;min-height:44px;cursor:pointer;font-size:13.5px;font-weight:600;border-radius:10px 10px 0 0;white-space:nowrap;display:flex;align-items:center;gap:7px}",
 ".tab:hover{background:rgba(255,255,255,.08);color:#fff}",
 ".tab.on{background:var(--paper);color:var(--ink)}",
-".tab .badge{background:var(--amber);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center}",
+".tab .badge{background:#F5B84F;color:#3B2600;border-radius:999px;font-size:11px;font-weight:700;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center}",
 ".tab.on .badge{background:var(--err)}",
 
 /* ---- layout ---- */
@@ -18403,10 +18403,10 @@ var CSS = [
 ".dwid{min-width:0;display:flex;flex-direction:column}",
 ".dgrid.editing .dwid{outline:2px dashed var(--line);outline-offset:-2px;cursor:grab}",
 ".dwid.dragging{opacity:.5}",
-".dkpi .v{font:700 28px/1.1 var(--mono);color:var(--ink)}",
+".dkpi .v{font:700 30px/1.1 var(--font);font-variant-numeric:tabular-nums;color:var(--ink)}",
 ".dkpi .s{font-size:12px;color:var(--muted);margin-top:4px}",
 ".dchart{width:100%;height:200px;display:block;overflow:visible}",
-".dax{font-size:10px;fill:var(--muted)}",
+".dax{font-size:11px;fill:var(--muted)}",
 ".dtot{font:700 13px var(--mono);fill:var(--ink)}",
 ".dcat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}",
 ".dcatit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font:inherit;color:var(--ink)}",
@@ -18436,7 +18436,7 @@ var CSS = [
 ".eform.stack .timefld select{flex:1 1 0;min-width:0}",
 ".eform.stack .seg{display:flex;width:100%}",
 ".seg.wf button{color:var(--ink)}",
-".seg.wf button.on{background:var(--deep);color:var(--deepfg)}",
+".seg.wf button.on{background:var(--green);color:var(--onlight)}",
 ".seg.wf button .ico{margin:0}",
 ".fld.wfrom{flex:0 0 auto}",
 ".modal .fld.wfrom .seg,.sheet .fld.wfrom .seg{display:flex}.modal .fld.wfrom .seg button,.sheet .fld.wfrom .seg button{flex:1;justify-content:center}",
@@ -18462,17 +18462,17 @@ var CSS = [
 ".fld>label{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.02em;line-height:16px;min-height:16px}",
 ".fld input,.fld select,.fld textarea{min-height:38px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background-color:var(--surface);font-size:13.5px;width:100%}",
 ".fld textarea{min-height:38px;resize:vertical}",
-".fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--deep);outline:2px solid rgba(181,96,14,.25);outline-offset:0}",
+".fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--deep);outline:2px solid rgba(43,75,242,.25);outline-offset:0}",
 ".fld.bad input,.fld.bad select,.fld.bad textarea{border-color:var(--err);background-color:var(--errbg)}",
 ".errmsg{color:var(--err);font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:4px}",
 ".ro{background-color:var(--wash)!important;color:var(--deep);font-weight:700;font-family:var(--mono);text-align:center}",
 
 /* ---- every select wears the app's own chrome, not the browser's ---- */
 "select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer;background-color:var(--surface);",
-"background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23B5600E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");",
+"background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236B7186' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");",
 "background-repeat:no-repeat;background-position:right 9px center;background-size:11px 7px}",
 ":root[data-theme=\"dark\"] select{",
-"background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23F59A3E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")}",
+"background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238A91AB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")}",
 ".fld select{padding-right:28px}",
 "select:disabled{background-color:var(--sunk);color:var(--muted);cursor:not-allowed;opacity:1}",
 "option{background:var(--surface);color:var(--ink)}",
@@ -18495,7 +18495,7 @@ var CSS = [
 ".seg button+button{border-left:1px solid var(--line)}",
 ".seg button:hover{background:var(--wash);color:var(--ink)}",
 ".seg button.on{color:#fff}",
-".seg button.on.g{background:var(--sel);color:var(--selfg)}",
+".seg button.on.g{background:var(--green);color:var(--onlight)}",
 
 /* ---- click-to-select chips (assignees, dependencies, filters) ---- */
 ".picker{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--surface);max-height:170px;overflow:auto;align-content:flex-start}",
@@ -18520,7 +18520,7 @@ var CSS = [
 ".btn.t{border-color:transparent;background:transparent;color:var(--muted)}",
 ".btn.t:hover{background:var(--wash);color:var(--ink)}",
 ".btn.sm{min-height:32px;padding:5px 10px;font-size:12.5px}",
-".btn.on{background:var(--sel);border-color:var(--sel);color:var(--selfg)}",
+".btn.on{background:color-mix(in srgb,var(--green) 13%,var(--surface));border-color:color-mix(in srgb,var(--green) 38%,var(--line));color:var(--deep)}",
 ".btn:disabled{opacity:.45;cursor:not-allowed}",
 ".btn.tap{min-width:44px}",
 
@@ -18578,16 +18578,16 @@ var CSS = [
 ".tbl th.c,.tbl td.c{text-align:center}",
 ".tbl td.c>.row{justify-content:center}",
 ".tbl td.c input{text-align:center}",
-".tblbar{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:6px 8px;font-size:12px}",
-".tblbar .tblfilter{width:170px;text-align:start}",
-".tbg .tbl-l.tblcount{text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)}",
+".tblbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px;font-size:12px}",
+".tblbar .tblfilter{width:210px;text-align:start}.tblbar .tblfilter,.tblbar .minisel,.tblbar .tblbtn{min-height:36px}",
+".tblbar .tblcount{margin-inline-start:4px}",
 ".tbg{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}",
-".tbg .tbl-l{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px;white-space:nowrap}",
+".tbg .tbl-l{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px;white-space:nowrap}",
 ".tbg .minisel{max-width:190px}",
+".tblmore{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 10px;border-radius:10px;background:var(--wash)}",
 ".tblbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 9px;font:600 12px var(--font);cursor:pointer;min-height:32px;white-space:nowrap}",
 ".tblbtn.ic{min-width:32px;padding:4px 7px;text-align:center}",
 ".tblbtn:hover:not(:disabled){border-color:var(--deep);background:var(--wash)}",
-".tblbtn.on{background:var(--sel);color:var(--selfg);border-color:var(--sel)}",
 ".tblbtn:disabled{opacity:.4;cursor:default}",
 ".copy{white-space:nowrap;cursor:pointer;border:0;background:transparent;padding:0;font:inherit;color:inherit;text-align:left;display:inline-flex;align-items:center;gap:5px;border-radius:6px}",
 ".copy:hover{color:var(--deep);text-decoration:underline;text-underline-offset:2px}",
@@ -18596,12 +18596,15 @@ var CSS = [
 ".copy.email{color:var(--deep);font-size:12.5px;text-decoration:underline dotted;text-underline-offset:3px}",
 ".copy.email .ci{opacity:.45}",
 ".empty{padding:34px;text-align:center;color:var(--muted);font-size:13.5px}",
+/* a panel inside a panel: no second frame or shadow */
+".panel .panel{box-shadow:none}",
+".panel .empty.panel{border:0;background:transparent}",
 
 /* ---- cards / stat ---- */
 ".cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}",
 ".stat{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:10px 12px}",
-".stat .k{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}",
-".stat .v{font:700 22px/1.15 var(--mono);margin-top:3px}",
+".stat .k{font-size:12.5px;color:var(--muted);font-weight:600}",
+".stat .v{font:700 23px/1.15 var(--font);font-variant-numeric:tabular-nums;margin-top:3px}",
 ".stat .s{font-size:11.5px;color:var(--muted);margin-top:1px}",
 
 /* ---- progress ---- */
@@ -18622,7 +18625,7 @@ var CSS = [
 ".modal.sm{width:min(560px,100%)}",
 ".modal.md{width:min(820px,100%)}",
 ".modal.lg{width:min(1040px,100%)}",
-".wosec{font:700 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--deep);border-bottom:1px solid var(--line);padding:8px 0 4px;margin-top:4px}",
+".wosec{font:700 13px var(--font);color:var(--deep);border-bottom:1px solid var(--line);padding:8px 0 4px;margin-top:4px}",
 ".wodoc{width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff}",
 ".modal>header{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--wash)}",
 ".modal>.body{padding:14px 16px;overflow:auto;flex:1;min-height:0}",
@@ -18648,7 +18651,7 @@ var CSS = [
 ".msacc .nm{font-weight:600;font-size:13px;line-height:1.15}",
 ".msacc .em{font-size:11px;color:var(--muted);font-family:var(--mono)}",
 ".authlogo{display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:18px}",
-".authlogo b{letter-spacing:.2em;font-size:17px}",
+".authlogo b{letter-spacing:.02em;font-size:17px}",
 ".authlogo span{font-size:11px;color:var(--muted);letter-spacing:.05em}",
 ".ms{background:#2F2F2F;color:#fff;border-color:#2F2F2F}",
 ".ms:hover{background:#000;color:#fff;border-color:#000}",
@@ -18699,10 +18702,12 @@ var CSS = [
 ".ms-sep{height:1px;background:var(--line);margin:3px 2px}",
 ".rel{position:relative}",
 ".pillbar{display:flex;gap:5px;flex-wrap:wrap}",
+/* Management: the sections wrap in their own space, the actions stay at the end of the row */
+".mgpills{flex:1 1 0;min-width:min(100%,420px)}.panel.row:has(>.mgpills){align-items:flex-start}",
 ".pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:32px;color:var(--ink)}",
 ".pill:hover{border-color:var(--deep);background:var(--wash)}",
-".pill.on{background:var(--sel);color:var(--selfg);border-color:var(--sel)}",
-".pill .badge{background:var(--amber);color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:0 5px;margin-left:5px}",
+".pill.on,.tblbtn.on{background:color-mix(in srgb,var(--green) 13%,var(--surface));color:var(--deep);border-color:color-mix(in srgb,var(--green) 38%,var(--line))}",
+".pill .badge{background:#F5B84F;color:#3B2600;border-radius:999px;font-size:11px;font-weight:700;padding:0 5px;margin-left:5px}",
 ".hidden{display:none}",
 ".filebox{display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;min-height:38px;padding:4px 6px;border:1px dashed var(--line);border-radius:9px;background:var(--surface);min-width:0}",
 ".filebox .fbtn{min-height:28px;padding:4px 11px;border-radius:8px;border:1px solid var(--line);background:var(--wash);color:var(--deep);font:600 12.5px var(--font);cursor:pointer;flex:0 0 auto}",
@@ -18735,7 +18740,7 @@ var CSS = [
 ".pop button.dupq,.dupq{border:1px solid var(--line);background:var(--wash);border-radius:8px;padding:7px 9px;font:600 12.5px var(--font);color:var(--ink);cursor:pointer;min-height:36px;text-align:center}",
 ".pop button.dupq:hover,.dupq:hover{border-color:var(--deep);background:var(--surface)}",
 ".duppop .ph{padding:6px 2px 0}",
-".pop .ph{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 10px 3px}",
+".pop .ph{font-size:12px;font-weight:700;color:var(--muted);padding:6px 10px 3px}",
 /* attachment row */
 ".att{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--wash);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;font-weight:600;color:var(--deep);max-width:100%}",
 ".att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}",
@@ -18754,11 +18759,11 @@ var CSS = [
    flexbox min-size:auto bug). */
 ".mob>.mbody>*{flex-shrink:0}",
 ".mnav{display:flex;flex:0 0 auto;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}",
-".mnav button{flex:1;min-height:56px;background:transparent;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 10.5px var(--font);color:var(--muted);cursor:pointer;position:relative}",
+".mnav button{flex:1;min-height:56px;background:transparent;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11.5px var(--font);color:var(--muted);cursor:pointer;position:relative}",
 ".mnav button .ic{font-size:19px;line-height:1}",
 ".mnav button.on{color:var(--deep)}",
 ".mnav button.on .ic{transform:translateY(-1px)}",
-".mnav .badge{position:absolute;top:7px;right:calc(50% - 20px);background:var(--amber);color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center}",
+".mnav .badge{position:absolute;top:7px;right:calc(50% - 20px);background:#F5B84F;color:#3B2600;border-radius:999px;font-size:11px;font-weight:700;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center}",
 ".mcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;box-shadow:0 1px 2px var(--shadow)}",
 ".mcard .mhead{display:flex;align-items:flex-start;gap:8px}",
 ".mcard .mt{font-weight:600;font-size:14px;line-height:1.3;flex:1;min-width:0;overflow-wrap:anywhere}",
@@ -18800,7 +18805,7 @@ var CSS = [
 ".mseg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}",
 ".mseg::-webkit-scrollbar{display:none}",
 ".chipbtn{flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--font);cursor:pointer;white-space:nowrap}",
-".chipbtn.on{background:var(--deep);border-color:var(--deep);color:var(--deepfg)}",
+".chipbtn.on{background:var(--green);border-color:var(--green);color:var(--onlight)}",
 ".mfbar{display:flex;align-items:center;gap:6px}",
 ".mwho{color:var(--ink)}",
 ".mfld input,.mfld select,.mfld textarea{min-height:46px;font-size:16px}",
@@ -18824,7 +18829,7 @@ var CSS = [
 /* the phone's More screen: grouped rows, like a settings page */
 ".mh1{font:700 20px/1.2 var(--font);color:var(--ink);margin:2px 2px 0}",
 ".mgroup{display:flex;flex-direction:column;gap:6px}",
-".mgroup>h5{margin:4px 4px 0;font:700 11.5px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+".mgroup>h5{margin:6px 4px 0;font:700 13px var(--font);color:var(--muted)}",
 ".mlist{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px var(--shadow)}",
 ".mlink{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:600 14.5px var(--font);text-align:start;text-decoration:none;cursor:pointer}",
 ".mlist>.mlink:first-child{border-top:0}",
@@ -18845,7 +18850,7 @@ var CSS = [
 ".mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}",
 ".mcal-dow{text-align:center;font:700 11px var(--font);color:var(--muted);padding:2px 0 4px}",
 ".mcal-day{aspect-ratio:1/1.05;min-height:42px;border:1px solid transparent;border-radius:10px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:600 13px var(--font);color:var(--ink);cursor:pointer;padding:0}",
-".mcal-day .h{font-size:10.5px;font-weight:700;color:var(--tealtx);background:var(--tealbg);border-radius:999px;padding:0 5px;line-height:1.5}",
+".mcal-day .h{font-size:11px;font-weight:700;color:var(--tealtx);background:var(--tealbg);border-radius:999px;padding:0 5px;line-height:1.5}",
 ".mcal-day.out{opacity:.4}",
 ".mcal-day.today{border-color:var(--deep)}",
 ".mcal-day.on{background:var(--sel);color:var(--selfg)}",
@@ -19277,7 +19282,8 @@ function statusBadge(e) {
 }
 function psChip(status) {
   if (!status) return null;
-  return h(Chip, { k: "gr", style: { background: (PS_COLOR[status] || C.muted) + "1F", color: PS_COLOR[status] || C.muted, borderColor: (PS_COLOR[status] || C.muted) + "66" } }, status);
+  var c = PS_COLOR[status] || C.muted;
+  return h(Chip, { k: "gr", style: { background: "color-mix(in srgb," + c + " 14%,var(--surface))", color: "color-mix(in srgb," + c + " 45%,var(--ink))", borderColor: "color-mix(in srgb," + c + " 40%,var(--surface))" } }, status);
 }
 
 /* =====================================================================
@@ -19375,6 +19381,7 @@ function STable(p) {
   var ds = useState(null), dragCol = ds[0], setDragCol = ds[1];
   var os = useState(null), overCol = os[0], setOverCol = os[1];
   var mc = useState(""), moveSel = mc[0], setMoveSel = mc[1];
+  var os2 = useState(false), opts = os2[0], setOpts = os2[1];   /* the toolbar's less used controls, closed until asked for */
   var headRef = useRef(null), busy = useRef(0), tblRef = useRef(null);
 
   useEffect(function () {
@@ -19405,7 +19412,7 @@ function STable(p) {
   cols.forEach(function (c) { byCid[c.id] = c; });
   /* one alignment per column: text reads left; numbers, badges, controls and the
      action buttons sit centred — the heading follows its column */
-  var centerSet = p.center || [];
+  var centerSet = (p.center || []).map(function (l) { return WDI18N.t(l); });   /* the headings are already in the interface language */
   cols.forEach(function (c) {
     c.mid = !c.label || centerSet.indexOf(c.label) >= 0 || /(^|\s)(num|hrs)(\s|$)/.test(th0cls(c.th));
   });
@@ -19560,7 +19567,8 @@ function STable(p) {
   /* every table fills its panel. Columns keep the width their content needs and
      the leftover space goes to one text column (p.grow, else the first text column),
      so numbers and badges never float in wide empty cells. */
-  var growCol = (p.grow && byCid[p.grow] && byCid[p.grow].id) || (cols.filter(function (c) { return c.label && !c.mid; })[0] || {}).id;
+  var growBy = p.grow ? WDI18N.t(p.grow) : "";
+  var growCol = (growBy && byCid[growBy] && byCid[growBy].id) || (cols.filter(function (c) { return c.label && !c.mid; })[0] || {}).id;
   var growAt = growCol ? order.indexOf(growCol) : -1;
   function fill() {
     var t = tblRef.current;
@@ -19627,8 +19635,24 @@ function STable(p) {
   var isD = cur && saved.dflt === cur.name;
   var mv = byCid[moveSel] ? moveSel : "";
   var mvAt = mv ? order.indexOf(mv) : -1;
-  var bar = h("div", { className: "tblbar" },
+  var custom = !!(sort || sized || live.order);
+  var bar = h("div", { className: "tblbar" + (opts ? " open" : "") },
     h("div", { className: "tbg" },
+      h("input", {
+        type: "search", className: "miniinp tblfilter", "aria-label": "Filter text", placeholder: "Search this table…", list: fcol ? "tf-" + id : undefined,
+        value: (live.filter && live.filter.q) || "",
+        onChange: function (e) { tvSet(id, { filter: { col: fcol, q: e.target.value }, view: null }); }
+      }),
+      h("select", {
+        className: "minisel", "aria-label": "Column to filter", value: fcol,
+        onChange: function (e) { tvSet(id, { filter: { col: e.target.value, q: (live.filter && live.filter.q) || "" }, view: null }); }
+      }, h("option", { value: "" }, "In all columns"),
+        cols.filter(function (c) { return c.label; }).map(function (c) { return h("option", { key: c.id, value: c.id }, c.label); })),
+      fcol ? h("datalist", { id: "tf-" + id }, fVals.map(function (v) { return h("option", { key: v, value: v }); })) : null,
+      !live.filter || (!live.filter.q && !live.filter.col) ? null : h("button", { className: "tblbtn ic", title: "Clear the filter", "aria-label": "Clear the filter", onClick: function () { tvSet(id, { filter: null, view: null }); } }, h(Icon, { n: "close", size: 14 })),
+      filter ? h("span", { className: "tbl-l tblcount" }, regular.length + " of " + total + " rows") : null),
+    h("div", { className: "grow" }),
+    saved.views.length || opts ? h("div", { className: "tbg" },
       h("span", { className: "tbl-l" }, "View"),
       h("select", {
         className: "minisel", "aria-label": "Saved view", value: cur ? cur.name : "",
@@ -19637,22 +19661,9 @@ function STable(p) {
         saved.views.map(function (v) { return h("option", { key: v.name, value: v.name }, v.name + (saved.dflt === v.name ? " ★" : "")); })),
       h("button", { className: "tblbtn", title: "Save the current filter, sort, column order and widths as a view", onClick: saveView }, "＋ Save"),
       h("button", { className: "tblbtn ic" + (isD ? " on" : ""), disabled: !cur, title: !cur ? "Choose a saved view first" : isD ? "Stop opening this view by default" : "Open this table with this view", "aria-label": isD ? "Unset default view" : "Set as default view", onClick: function () { toggleDefault(cur); } }, h(Icon, { n: "star", size: 15, fill: isD })),
-      h("button", { className: "tblbtn ic", disabled: !cur, title: cur ? "Delete this saved view" : "Choose a saved view first", "aria-label": "Delete saved view", onClick: function () { delView(cur); } }, h(Icon, { n: "trash", size: 16 }))),
-    h("div", { className: "tbg" },
-      h("span", { className: "tbl-l" }, "Filter"),
-      h("select", {
-        className: "minisel", "aria-label": "Column to filter", value: fcol,
-        onChange: function (e) { tvSet(id, { filter: { col: e.target.value, q: (live.filter && live.filter.q) || "" }, view: null }); }
-      }, h("option", { value: "" }, "— all columns —"),
-        cols.filter(function (c) { return c.label; }).map(function (c) { return h("option", { key: c.id, value: c.id }, c.label); })),
-      h("input", {
-        type: "search", className: "miniinp tblfilter", "aria-label": "Filter text", placeholder: "Type to filter…", list: fcol ? "tf-" + id : undefined,
-        value: (live.filter && live.filter.q) || "",
-        onChange: function (e) { tvSet(id, { filter: { col: fcol, q: e.target.value }, view: null }); }
-      }),
-      fcol ? h("datalist", { id: "tf-" + id }, fVals.map(function (v) { return h("option", { key: v, value: v }); })) : null,
-      h("button", { className: "tblbtn ic", disabled: !live.filter || (!live.filter.q && !live.filter.col), title: "Clear the filter", "aria-label": "Clear the filter", onClick: function () { tvSet(id, { filter: null, view: null }); } }, h(Icon, { n: "close", size: 14 })),
-      filter ? h("span", { className: "tbl-l tblcount" }, regular.length + " of " + total + " rows") : null),
+      h("button", { className: "tblbtn ic", disabled: !cur, title: cur ? "Delete this saved view" : "Choose a saved view first", "aria-label": "Delete saved view", onClick: function () { delView(cur); } }, h(Icon, { n: "trash", size: 16 }))) : null,
+    h("button", { className: "tblbtn" + (opts || custom ? " on" : ""), "aria-expanded": opts ? "true" : "false", title: "Sort, move columns, save views and reset", onClick: function () { setOpts(!opts); } }, h(Icon, { n: "sliders", size: 14 }), "Table options"),
+    opts ? h("div", { className: "tblmore" },
     h("div", { className: "tbg" },
       h("span", { className: "tbl-l" }, "Sort"),
       h("select", {
@@ -19674,7 +19685,7 @@ function STable(p) {
       h("span", { className: "tbl-l" }, "Reset"),
       h("button", { className: "tblbtn", disabled: !sized, title: "Automatic widths that fit the content", onClick: function () { tvSet(id, { widths: null, view: null }); } }, h(Icon, { n: "widths", size: 13 }), "Widths"),
       h("button", { className: "tblbtn", disabled: !live.order, title: "Original column order", onClick: function () { tvSet(id, { order: null, view: null }); } }, h(Icon, { n: "order", size: 13 }), "Order"),
-      h("button", { className: "tblbtn", disabled: !sort && !sized && !live.order && !live.view && !live.filter, title: "Reset the filter, sort, order and widths", onClick: function () { tvSet(id, tvBlank()); } }, h(Icon, { n: "reset", size: 13 }), "All")));
+      h("button", { className: "tblbtn", disabled: !sort && !sized && !live.order && !live.view && !live.filter, title: "Reset the filter, sort, order and widths", onClick: function () { tvSet(id, tvBlank()); } }, h(Icon, { n: "reset", size: 13 }), "All"))) : null);
 
   return h(React.Fragment, null, bar, table);
 }
@@ -19707,11 +19718,15 @@ function pwSet(t, pw, mustChange) {
   t.passwordChangedAt = nowISO(); t.mustChangePassword = !!mustChange;
 }
 
+/* the four squares of the Microsoft sign-in button */
+function MsLogo() {
+  return h("svg", { width: 18, height: 18, viewBox: "0 0 21 21", "aria-hidden": "true" },
+    [["1", "1", "#F25022"], ["11", "1", "#7FBA00"], ["1", "11", "#00A4EF"], ["11", "11", "#FFB900"]].map(function (r, i) { return h("rect", { key: i, x: r[0], y: r[1], width: 9, height: 9, fill: r[2] }); }));
+}
 function AuthLogo(p) {
   return h("div", { className: "authlogo" },
-    h(Mark, { color: C.deep, style: { width: 46, height: 38 } }),
+    h(Mark, { color: C.deep, style: { width: 58, height: 58 } }),
     h("b", null, "I&D Projects"),
-    h("span", null, "Team workspace"),
     h("div", { style: { marginTop: 8, fontWeight: 700, fontSize: 20, letterSpacing: ".02em" } }, "Employee Portal"),
     h("div", { className: "cap", style: { textAlign: "center" } }, "WorkDesk · Taskana · Knowledge Base · HR"),
     p.sub ? h("div", { className: "cap" }, p.sub) : null);
@@ -19760,8 +19775,8 @@ function SignIn(p) {
             PASSWORD_MODE ? null : h(Btn, {
               className: "ms", style: { width: "100%", minHeight: 44 },
               onClick: function () { if (WDCloud.entra) WDCloud.login(); else set(Object.assign({}, st, { mode: "ms", err: "" })); }
-            }, "⊞  Sign in with Microsoft"),
-            PASSWORD_MODE && IDPMs.available ? h(Btn, { className: "ms", id: "use-ms", style: { width: "100%", minHeight: 44 }, onClick: function () { IDPMs.use(true); } }, "⊞  Sign in with Microsoft") : null,
+            }, h(MsLogo, null), "Sign in with Microsoft"),
+            PASSWORD_MODE && IDPMs.available ? h(Btn, { className: "ms", id: "use-ms", style: { width: "100%", minHeight: 44 }, onClick: function () { IDPMs.use(true); } }, h(MsLogo, null), "Sign in with Microsoft") : null,
             WDCloud.signInError ? h("div", { className: "banner err" }, h(Icon, { n: "warn", size: 15 }), WDCloud.signInError) : null,
             PASSWORD_MODE ? null : h("div", { className: "cap", style: { textAlign: "center" } }, "Microsoft Authenticator enforces the company MFA policy."),
 
@@ -19870,7 +19885,7 @@ function SignUp(p) {
         h("label", { className: "row", style: { gap: 7, fontSize: 13, fontWeight: 600, minHeight: 44 } },
           h("input", { type: "checkbox", checked: st.useMs, onChange: function (e) { up("useMs", e.target.checked); } }),
           "Link a Microsoft account instead of setting a password"),
-        st.useMs ? h("div", { className: "banner teal" }, "⊞ Sign-in will go through Microsoft Entra ID with Authenticator MFA.")
+        st.useMs ? h("div", { className: "banner teal" }, "Sign-in will go through Microsoft Entra ID with Authenticator MFA.")
           : h("div", { className: "grid2" },
               h(Inp, { label: "Password", req: true, id: "su-p", type: "password", value: st.password, err: st.errs.password, onChange: function (e) { up("password", e.target.value); } }),
               h(Inp, { label: "Confirm password", req: true, id: "su-p2", type: "password", value: st.pw2, err: st.errs.pw2, onChange: function (e) { up("pw2", e.target.value); } })),
@@ -20737,7 +20752,7 @@ function TimeLogTab(p) {
                 h("td", null, h("div", { className: "row", style: { gap: 6 } }, statusBadge(e), h("span", null, e.description)),
                   e.notes ? h("div", { className: "cap" }, e.notes) : null,
                   (e.attachments || []).length ? h(AttachmentLinks, { value: e.attachments }) : null,
-                  e.status === "pending" && e.statusReason ? h("div", { className: "cap", style: { color: C.amber, fontWeight: 600 } }, "Reason: ", e.statusReason) : null,
+                  e.status === "pending" && e.statusReason ? h("div", { className: "cap", style: { color: "var(--ambertx)", fontWeight: 600 } }, "Reason: ", e.statusReason) : null,
                   e.status === "cancelled" && e.decisionNote ? h("div", { className: "cap", style: { color: C.error, fontWeight: 600 } }, "Declined: ", e.decisionNote) : null),
                 h("td", { style: { whiteSpace: "nowrap" } },
                   editable ? h(Btn, { sm: true, kind: "t", className: "tap", title: "Edit", onClick: function () { setEditing(e); window.scrollTo(0, 0); } }, h(Icon, { n: "edit", size: 16 })) : null,
@@ -20910,8 +20925,9 @@ function PlannerTab(p) {
       h(Chip, { k: "gr" }, "Actual ", num(actualTotal), " h"),
       h(Chip, { k: (actualTotal - plannedTotal) >= 0 ? "gr" : "amber" }, "Variance ", (actualTotal - plannedTotal >= 0 ? "+" : ""), num(actualTotal - plannedTotal), " h"),
       h(Chip, { k: plannedTotal > capacity ? "amber" : "gr", title: "Contracted " + num(capacity) + " h" }, "Capacity ", num(plannedTotal), "/", num(capacity), " h")),
-      h(Btn, { onClick: copyWeek }, "Copy week"),
-      can(user, "excelExport") ? h(Btn, { onClick: doExport }, IconLabel("download", "Export")) : null),
+      h("div", { className: "row", style: { gap: 6 } },
+        h(Btn, { onClick: copyWeek }, "Copy week"),
+        can(user, "excelExport") ? h(Btn, { onClick: doExport }, IconLabel("download", "Export")) : null)),
 
     plannedTotal > capacity ? h("div", { className: "banner amber" }, h(Icon, { n: "warn", size: 15 }), userName(db, who), " is planned above contracted capacity for this period.") : null,
 
@@ -21271,7 +21287,7 @@ function ApprovalsTab(p) {
         h("button", { className: "pill" + (typeFlt === "" ? " on" : ""), onClick: function () { setType(""); } }, "All"),
         REQ_TYPES.map(function (t) {
           return h("button", { key: t, className: "pill" + (typeFlt === t ? " on" : ""), onClick: function () { setType(t); } },
-            t, counts[t] ? h("span", { style: { marginInlineStart: 5, fontWeight: 800, color: typeFlt === t ? C.green : C.amber } }, counts[t]) : null);
+            t, counts[t] ? h("span", { style: { marginInlineStart: 5, fontWeight: 800, color: typeFlt === t ? C.green : "var(--ambertx)" } }, counts[t]) : null);
         })),
       h("div", { className: "grow" }),
       h("div", { style: { minWidth: 132 } }, h(Sel, { label: "Status", value: statusFlt, placeholder: "All", options: [{ value: "pending", label: "Pending" }, { value: "approved", label: "Approved" }, { value: "declined", label: "Declined" }], onChange: function (e) { setStatus(e.target.value); } })),
@@ -21350,7 +21366,7 @@ function RequestHoursModal(p) {
         h("div", { className: "stat" }, h("div", { className: "k" }, "Allowance"), h("div", { className: "v" }, allow == null || allow === "" ? "∞" : num(allow))),
         h("div", { className: "stat" }, h("div", { className: "k" }, "Consumed"), h("div", { className: "v" }, num(used))),
         h("div", { className: "stat" }, h("div", { className: "k" }, "Remaining"), h("div", { className: "v" }, allow == null || allow === "" ? "∞" : num(Number(allow) - used))),
-        h("div", { className: "stat" }, h("div", { className: "k" }, "In approval"), h("div", { className: "v", style: { color: C.amber } }, num(pend)))),
+        h("div", { className: "stat" }, h("div", { className: "k" }, "In approval"), h("div", { className: "v", style: { color: "var(--ambertx)" } }, num(pend)))),
       h(Inp, { label: "Additional hours requested", type: "number", step: "0.5", value: f.hours, onChange: function (e) { set(Object.assign({}, f, { hours: e.target.value })); } }),
       h(Txt, { label: "Justification", rows: 3, value: f.justification, onChange: function (e) { set(Object.assign({}, f, { justification: e.target.value })); } }),
       h("div", { className: "banner gr" }, "On approval the allowance is raised automatically; no manual edit is required.")));
@@ -21403,7 +21419,7 @@ function AttachField(p) {
                 className: "nm", title: a.name + (a.size ? " \u00b7 " + Math.round(a.size / 1024) + " KB" : "") + (a.data ? " \u2014 click to open" : ""),
                 style: a.data ? { cursor: "pointer", textDecoration: "underline" } : null,
                 onClick: a.data ? function () { openAttachment(a); } : null
-              }, "\ud83d\udcce ", a.name),
+              }, h(Icon, { n: "clip", size: 14 }), a.name),
               h("input", {
                 type: "file", accept: "image/*,.pdf", id: base + "-r" + i, className: "hidden",
                 onChange: function (e) {
@@ -21584,7 +21600,7 @@ function ExpensesTab(p) {
                 h("td", null, x.clientId ? nameOf(db.clients, x.clientId) : "—", x.projectId ? h("div", { className: "cap" }, nameOf(db.projects, x.projectId)) : null),
                 h("td", null, h(CopyCell, { value: x.workOrderId ? nameOf(db.workOrders, x.workOrderId, "code") : "" })),
                 h("td", null, (x.attachments || []).length
-                  ? h(Btn, { sm: true, kind: "t", title: (x.attachments || []).map(function (a) { return a.name; }).join("\n") + "\n\nOpen the expense to replace or remove attachments.", onClick: function () { set(Object.assign({}, x)); window.scrollTo(0, 0); } }, "\ud83d\udcce ", String(x.attachments.length))
+                  ? h(Btn, { sm: true, kind: "t", title: (x.attachments || []).map(function (a) { return a.name; }).join("\n") + "\n\nOpen the expense to replace or remove attachments.", onClick: function () { set(Object.assign({}, x)); window.scrollTo(0, 0); } }, h(Icon, { n: "clip", size: 14 }), String(x.attachments.length))
                   : h("span", { className: "cap" }, "\u2014")),
                 h("td", { "data-sort": x.status }, can(user, "approveExpenses") && !own
                   ? h("select", { value: x.status, onChange: function (e) { setStatus(x, e.target.value); }, className: "minisel" }, REIMB.map(function (s) { return h("option", { key: s, value: s }, s); }))
@@ -21721,13 +21737,12 @@ function ManagementTab(p) {
 
   return h("div", { className: "page" },
     h("div", { className: "panel pad row", style: { gap: 9 } },
-      h("div", { className: "pillbar" },
+      h("div", { className: "pillbar mgpills" },
         sections.map(function (sc) {
           var bdg = mgmtBadge(db, user, sc.k);
           return h("button", { key: sc.k, className: "pill" + (tab === sc.k ? " on" : ""), onClick: function () { setTab(sc.k); } },
             sc.label, bdg ? h("span", { className: "badge" }, bdg) : null);
         })),
-      h("div", { className: "grow" }),
       can(user, "excelExport") && (tab === "budgets" || tab === "wos") ? h(Btn, { sm: true, onClick: doExport }, IconLabel("download", "Export")) : null,
       editable && tab === "budgets" ? h(Btn, { kind: "p", sm: true, onClick: function () { setEditing({ id: null, clientId: "", projectId: "", workOrderId: "", basis: "Hours", currency: "₪", amount: "", rate: "", hours: "", units: "", unitName: "", produced: 0, notes: "", history: [] }); } }, "+ New budget") : null,
       h(ShiftQRButton, null),
@@ -21854,9 +21869,9 @@ function BudgetList(p) {
                 h("td", { "data-sort": r.pct, style: { minWidth: 150 } },
                   h("div", { className: "row", style: { gap: 8, flexWrap: "nowrap" } },
                     h(Bar, { used: r.used, pending: r.pend, total: b.hours || 1, style: { flex: 1, minWidth: 70, height: 9 } }),
-                    h("span", { className: "mono", style: { fontWeight: 700, minWidth: 38, textAlign: "end", color: lvl === "over" ? C.error : lvl === "90" ? C.amber : "inherit" } }, num(r.pct, 0), "%"))),
+                    h("span", { className: "mono", style: { fontWeight: 700, minWidth: 38, textAlign: "end", color: lvl === "over" ? C.error : lvl === "90" ? "var(--ambertx)" : "inherit" } }, num(r.pct, 0), "%"))),
                 h("td", { className: "num" }, num(r.used), " h"),
-                h("td", { className: "num", style: { color: r.pend ? C.amber : C.muted } }, num(r.pend), " h"),
+                h("td", { className: "num", style: { color: r.pend ? "var(--ambertx)" : C.muted } }, num(r.pend), " h"),
                 h("td", { className: "num", style: { color: rem < 0 ? C.error : C.deep, fontWeight: 700 } }, num(rem), " h"),
                 h("td", { className: "num" },
                   b.basis === "Money" ? money(Math.round(r.used * (b.rate || 0)), b.currency)
@@ -22596,7 +22611,7 @@ var DASH_VIZ = [
 ];
 var DASH_SIZES = [{ value: "3", label: "¼ width" }, { value: "4", label: "⅓ width" }, { value: "6", label: "½ width" }, { value: "8", label: "⅔ width" }, { value: "12", label: "Full width" }];
 var DASH_TIME = { day: 1, week: 1, month: 1, weekday: 1 };
-var DASH_PAL = ["var(--teal)", "var(--vac)", "var(--yellow)", "var(--red)", "var(--blue)", "var(--amber)", "var(--vac)", "var(--sick)", "#7C6BB0", "#3E8E7E", "var(--muted)"];
+var DASH_PAL = ["#5670F7", "var(--vac)", "var(--yellow)", "var(--red)", "var(--teal)", "var(--amber)", "var(--blue)", "var(--sick)", "#7C6BB0", "#3E8E7E", "var(--muted)"];
 
 /* ready-made widgets offered under "Add widget" */
 var DASH_CATALOG = [
@@ -22902,7 +22917,7 @@ function DashboardTab(p) {
     });
     cockpit = h("div", { className: "cards" },
       h("div", { className: "stat", style: { borderColor: pendingApprovals ? C.amber : C.line } },
-        h("div", { className: "k" }, "Outstanding approvals"), h("div", { className: "v", style: { color: pendingApprovals ? C.amber : C.ink } }, pendingApprovals)),
+        h("div", { className: "k" }, "Outstanding approvals"), h("div", { className: "v", style: { color: pendingApprovals ? "var(--ambertx)" : C.ink } }, pendingApprovals)),
       h("div", { className: "stat", style: { borderColor: overBudget.length ? C.error : C.line } },
         h("div", { className: "k" }, "Projects over 90% of budget"), h("div", { className: "v", style: { color: overBudget.length ? C.error : C.ink } }, overBudget.length),
         h("div", { className: "s" }, overBudget.slice(0, 2).map(function (b) { return b.projectId ? nameOf(db.projects, b.projectId) : ""; }).join(", "))),
@@ -22912,7 +22927,7 @@ function DashboardTab(p) {
         var held = db.entries.filter(function (e) { return e.status === "pending" && canSeeEntry(db, user, e); });
         var hrs = held.reduce(function (a, e) { return a + workHrs(e); }, 0);
         return h("div", { className: "stat", style: { borderColor: held.length ? C.amber : C.line } },
-          h("div", { className: "k" }, "Hours in approval"), h("div", { className: "v", style: { color: held.length ? C.amber : C.ink } }, num(hrs)),
+          h("div", { className: "k" }, "Hours in approval"), h("div", { className: "v", style: { color: held.length ? "var(--ambertx)" : C.ink } }, num(hrs)),
           h("div", { className: "s" }, tr("{n} entries waiting", { n: held.length })));
       })());
   }
@@ -23029,7 +23044,7 @@ function DashboardTab(p) {
       return h("div", { key: r.b.id, className: "row", style: { gap: 9, flexWrap: "nowrap" } },
         h("span", { style: { width: "42%", fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: nameOf(db.projects, r.b.projectId) }, nameOf(db.clients, r.b.clientId), " · ", r.b.workOrderId ? nameOf(db.workOrders, r.b.workOrderId, "code") : nameOf(db.projects, r.b.projectId)),
         h(Bar, { used: r.u, pending: budgetPending(db, r.b), total: r.b.hours, style: { flex: 1, height: 11 } }),
-        h("span", { className: "mono cap", style: { minWidth: 44, textAlign: "end", color: r.pct >= 100 ? C.error : r.pct >= 90 ? C.amber : null, fontWeight: 700 } }, num(r.pct, 0), "%"));
+        h("span", { className: "mono cap", style: { minWidth: 44, textAlign: "end", color: r.pct >= 100 ? C.error : r.pct >= 90 ? "var(--ambertx)" : null, fontWeight: 700 } }, num(r.pct, 0), "%"));
     }));
   }
   function widgetBody(w) {
@@ -23352,7 +23367,7 @@ function ListEditor(pp) {
         h("tbody", null, (db[kind] || []).map(function (o) {
           return h("tr", { key: o.id },
             pp.row(o).map(listCell),
-            h("td", { className: "num" }, h(Chip, { k: "mut" }, usageCount(db, kind, o.id), " records")),
+            h("td", { className: "num" }, h(Chip, { k: "mut" }, tr(usageCount(db, kind, o.id) === 1 ? "1 record" : "{n} records", { n: usageCount(db, kind, o.id) }))),
             actions ? h("td", { style: { whiteSpace: "nowrap" } },
               pp.people ? h(Btn, { sm: true, kind: "t", className: "tap", title: "People and allowances", "aria-label": tr("People and allowances on {name}", { name: o[pp.nameField || "name"] || "" }), onClick: function () { setPeopleOn(o.id); } },
                 h(Icon, { n: "assignments", size: 16 }), h("span", { className: "tnum", style: { marginInlineStart: 3 } }, assignedPeopleCount(db, o.id, null))) : null,
@@ -23846,7 +23861,7 @@ function PeoplePanel(p) {
   }
   return h(React.Fragment, null,
     h(BirthdayBanner, { db: db, days: 30, id: "people-birthdays" }),
-    isAdmin ? h("div", { className: "cap", style: { marginBottom: 8 } }, "Portal access decides which apps each person sees on the Employee Portal home page. Without a choice, it follows the WorkDesk role; ✎ changes it.") : null,
+    isAdmin ? h("div", { className: "cap", style: { marginBottom: 8 } }, "Portal access decides which apps each person sees on the Employee Portal home page. Without a choice, it follows the WorkDesk role; the pencil changes it.") : null,
     h(ListEditor, { itemLabel: "person",
     db: db, user: user, mutate: p.mutate, kind: "users", canEdit: false,
     cols: ["Name", "Email", "Mobile", "Role", "Team", "Manager", "Birthday", "Start date", "Portal access", "Status"],
@@ -23872,7 +23887,7 @@ function PeoplePanel(p) {
            : { v: "—", sort: "" },
         { v: u.startDate ? il(u.startDate) : "—", sort: u.startDate || "" },
         h("div", { className: "row", style: { gap: 4, flexWrap: "nowrap" } }, h(AccessChips, { user: u }),
-          isAdmin ? h(Btn, { sm: true, kind: "t", className: "tap", title: "Change portal access", "aria-label": "Change portal access for " + u.fullName, onClick: function () { setEditing(u); } }, "\u270e") : null),
+          isAdmin ? h(Btn, { sm: true, kind: "t", className: "tap", title: "Change portal access", "aria-label": "Change portal access for " + u.fullName, onClick: function () { setEditing(u); } }, h(Icon, { n: "edit", size: 15 })) : null),
         h("div", { className: "row", style: { gap: 5 } },
           u.pendingActivation ? h(Chip, { k: "amber" }, "pending") : u.isActive ? h(Chip, { k: "gr" }, "active") : h(Chip, { k: "mut" }, "Inactive"),
           isAdmin && !u.pendingActivation && u.id !== user.id && founderOk(u) ? h(Btn, { sm: true, kind: "t", onClick: function () {
@@ -24000,7 +24015,7 @@ function AssignmentsManager(p) {
               }
             })),
             h("td", { className: "num" }, num(used)),
-            h("td", { className: "num", style: { color: C.amber } }, num(pend)),
+            h("td", { className: "num", style: { color: "var(--ambertx)" } }, num(pend)),
             h("td", { style: { whiteSpace: "nowrap" } }, unlimited ? h("span", { className: "cap" }, "∞")
               : h("div", { className: "row", style: { gap: 8, flexWrap: "nowrap" } },
                   h("span", { className: "tnum", style: { minWidth: 42, textAlign: "end" } }, num(Number(a.allowanceHours) - used), " h"),
@@ -24162,7 +24177,7 @@ function MgmtPanel(p) {
     h("div", { className: "cap" }, "New accounts appear here. Confirm or change the requested role, assign the person to a team and to their initial projects, then activate."),
     db.users.filter(function (u) { return u.pendingActivation; }).length === 0 ? h("div", { className: "empty panel" }, "Nothing awaiting activation.") : null,
     db.users.filter(function (u) { return u.pendingActivation; }).map(function (u) {
-      return h("div", { key: u.id, className: "panel pad col", style: { gap: 8, borderLeft: "4px solid " + C.amber } },
+      return h("div", { key: u.id, className: "panel pad col", style: { gap: 8, borderColor: "var(--amberline)" } },
         h("div", { className: "row" },
           h("span", { className: "avatar" }, initialsOf(u.fullName)),
           h("div", { className: "grow col", style: { gap: 1 } },
@@ -24896,7 +24911,7 @@ function MobileTime(p) {
           e.clientId ? h("span", null, nameOf(db.clients, e.clientId)) : null,
           e.projectId ? h("span", null, "› ", nameOf(db.projects, e.projectId)) : null,
           e.workOrderId ? h(CopyCell, { value: nameOf(db.workOrders, e.workOrderId, "code") }) : null) : null,
-        e.status === "pending" && e.statusReason ? h("div", { className: "mrow", style: { color: C.amber, fontWeight: 600 } }, "Reason: ", e.statusReason) : null,
+        e.status === "pending" && e.statusReason ? h("div", { className: "mrow", style: { color: "var(--ambertx)", fontWeight: 600 } }, "Reason: ", e.statusReason) : null,
         h("div", { className: "row", style: { gap: 6 } },
           editable ? h(Btn, { sm: true, onClick: function () { setSheet(toForm(e)); } }, IconLabel("edit", "Edit")) : null,
           reportRights && e.type === "Work" ? h(Btn, { sm: true, onClick: function () { setDup(e); } }, h(Icon, { n: "copy", size: 14 }), "Duplicate…") : null,
@@ -25023,7 +25038,7 @@ function MobilePlanner(p) {
     return h(SwipeCard, { key: x.id, actions: [
         { k: "copy", icon: "copy", label: "Copy", fn: function () { setCopying(x); } },
         { k: "del", icon: "trash", label: "Delete", kind: "d", fn: function () { deletePlan(x); } }] },
-      h("div", { className: "mcard", "data-plan": x.id, style: { borderLeft: "3px solid " + C.teal },
+      h("div", { className: "mcard", "data-plan": x.id,
         onClick: function () { setModal(Object.assign({}, x)); } },
         h("div", { className: "mhead" },
           h("div", { className: "mt" }, x.description || "Planned block"),
@@ -25337,8 +25352,8 @@ function MobileApp(p) {
       h("button", { className: "iconbtn", id: "to-portal", onClick: p.onHome, "aria-label": "Back to the Employee Portal home", style: { minWidth: 38 } }, h(Icon, { n: "home", size: 20 })),
       h(Mark, { style: { width: 26, height: 22 } }),
       h("div", { style: { lineHeight: 1.1 } },
-        h("b", { style: { letterSpacing: ".14em", fontSize: 13 } }, "I&D Projects"),
-        h("div", { style: { fontSize: 10, color: "var(--chromesoft)" } }, "WorkDesk")),
+        h("b", { style: { letterSpacing: ".02em", fontSize: 15, whiteSpace: "nowrap" } }, "I&D Projects"),
+        h("div", { style: { fontSize: 11.5, color: "var(--chromesoft)" } }, "WorkDesk")),
       WDCloud.remote ? h("span", { className: "syncdock", ref: dockSync }) : null,
       h("div", { className: "grow" }),
       h(RefreshBtn, null),
@@ -25491,9 +25506,9 @@ function MyWork(p) {
           !unlimited && pct >= 75 ? h(Chip, { k: pct >= 100 ? "err" : pct >= 90 ? "amber" : "gr" }, num(pct, 0), "%") : null),
         wo ? h("div", { className: "mrow" }, h("span", null, "Work order"), h(CopyCell, { value: wo })) : null,
         unlimited
-          ? h("div", { className: "mrow" }, h(Chip, { k: "gr" }, "∞ unlimited within the project budget"), h("span", { className: "tnum" }, num(used), " h used"), pend ? h("span", { className: "tnum", style: { color: C.amber } }, num(pend), " h in approval") : null)
+          ? h("div", { className: "mrow" }, h(Chip, { k: "gr" }, "∞ unlimited within the project budget"), h("span", { className: "tnum" }, num(used), " h used"), pend ? h("span", { className: "tnum", style: { color: "var(--ambertx)" } }, num(pend), " h in approval") : null)
           : [h("div", { key: "b", className: "mbar" }, h(Bar, { used: used, pending: pend, total: a.allowanceHours, style: { flex: 1 } }), h("b", { className: "tnum" }, num(Number(a.allowanceHours) - used), " h left")),
-             h("div", { key: "n", className: "mrow" }, h("span", { className: "tnum" }, num(used), " used"), h("span", { className: "tnum", style: { color: C.amber } }, num(pend), " in approval"), h("span", { className: "tnum" }, "of ", num(a.allowanceHours), " h"))],
+             h("div", { key: "n", className: "mrow" }, h("span", { className: "tnum" }, num(used), " used"), h("span", { className: "tnum", style: { color: "var(--ambertx)" } }, num(pend), " in approval"), h("span", { className: "tnum" }, "of ", num(a.allowanceHours), " h"))],
         h(Btn, { sm: true, style: { alignSelf: "flex-start" }, onClick: function () { setReq(a); } }, "Request hours"));
     })),
     requestModal);
@@ -25512,7 +25527,7 @@ function MyWork(p) {
           h("td", null, h(CopyCell, { value: a.workOrderId ? nameOf(db.workOrders, a.workOrderId, "code") : "" })),
           h("td", { className: "num" }, unlimited ? "\u221e" : num(a.allowanceHours)),
           h("td", { className: "num" }, num(used)),
-          h("td", { className: "num", style: { color: C.amber } }, num(pend)),
+          h("td", { className: "num", style: { color: "var(--ambertx)" } }, num(pend)),
           h("td", { style: { whiteSpace: "nowrap" } }, unlimited ? h("span", { className: "cap" }, "\u2014")
             : h("div", { className: "row", style: { gap: 8, flexWrap: "nowrap" } },
                 h("span", { className: "tnum", style: { minWidth: 42, textAlign: "end" } }, num(Number(a.allowanceHours) - used), " h"),

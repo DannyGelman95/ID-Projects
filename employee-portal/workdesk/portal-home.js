@@ -26,9 +26,12 @@ var PORTAL_CSS = [
 ".hello{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}",
 ".hello h1{font:700 clamp(24px,3.2vw,34px)/1.15 var(--font);margin:0;letter-spacing:-.01em}",
 ".hello .cap{font-size:13.5px;margin-top:6px}",
-".tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}",
+".tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}",
+/* five apps: two wide cards over three, so no row is left with a single card */
+"@media(min-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles>:last-child:nth-child(odd){grid-column:1/-1}}",
+"@media(min-width:1000px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles>*,.tiles>:last-child:nth-child(odd){grid-column:span 2}.tiles>:nth-child(-n+2){grid-column:span 3}}",
 ".tile{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px 20px 18px;border-radius:20px;background:var(--surface);border:1px solid var(--line);",
-"box-shadow:0 1px 2px var(--shadow),0 10px 30px -18px var(--shadow2);text-decoration:none;color:var(--ink);cursor:pointer;text-align:start;font:inherit;min-height:250px;",
+"box-shadow:0 1px 2px var(--shadow),0 10px 30px -18px var(--shadow2);text-decoration:none;color:var(--ink);cursor:pointer;text-align:start;font:inherit;min-height:200px;",
 "transition:transform .2s,box-shadow .2s,border-color .2s}",
 ".tile:hover{transform:translateY(-3px);border-color:var(--tc,var(--deep));box-shadow:0 1px 2px var(--shadow),0 22px 40px -20px var(--shadow2)}",
 ".tile:focus-visible{outline:3px solid var(--tc,var(--deep));outline-offset:3px}",
@@ -39,9 +42,9 @@ var PORTAL_CSS = [
 ".aglyph{display:contents}",
 ".tile .tname{font:700 19px/1.2 var(--font)}",
 ".tile .tdesc{font-size:13.5px;color:var(--muted);line-height:1.5}",
-".tile .tstats{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}",
+".tile .tstats{display:flex;flex-wrap:wrap;gap:6px}",
 ".tile .tstats .chip{white-space:normal}",
-".tile .tgo{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;color:var(--tc,var(--deep))}",
+".tile .tgo{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;color:var(--tc,var(--deep))}",
 ".tile.off{cursor:not-allowed;opacity:.62;filter:grayscale(.6)}",
 ".tile.off:hover{transform:none}",
 ".quick{display:flex;flex-wrap:wrap;gap:8px}",
@@ -57,7 +60,7 @@ var PORTAL_CSS = [
 ".langsw button{flex:0 0 auto;white-space:nowrap;border:0;background:transparent;color:var(--chromedim);font:700 12px var(--font);padding:6px 11px;cursor:pointer;min-height:32px}",
 /* the top bar's controls keep their size on a narrow phone; the brand gives way */
 ".hubtop>*:not(.brand):not(.spacer){flex-shrink:0}",
-".hubtop .brand{min-width:0;overflow:hidden}",
+".hubtop .brand{min-width:0;overflow:hidden;white-space:nowrap}",
 "@media(max-width:380px){.hubtop .brand>div{display:none}}",
 ".langsw button.on{background:var(--green);color:var(--onlight)}",
 ".langsw.light{border-color:var(--line)}",
@@ -89,9 +92,8 @@ var PORTAL_CSS = [
    physical left / right. */
 var RTL_CSS = [
 "[dir=rtl] body{font-family:var(--font)}",
-"[dir=rtl] .tbl th{text-align:right;border-right:0;border-left:1px solid rgba(255,255,255,.18)}",
-"[dir=rtl] .tbl td{border-right:0;border-left:1px solid var(--line)}",
-"[dir=rtl] .tbl th:last-child,[dir=rtl] .tbl td:last-child{border-left:0}",
+"[dir=rtl] .tbl th{text-align:right;border-right:0}",
+"[dir=rtl] .tbl td{border-right:0}",
 "[dir=rtl] .tbl th:first-child{border-radius:0 10px 0 0}",
 "[dir=rtl] .tbl th:last-child{border-radius:10px 0 0 0}",
 "[dir=rtl] .tbl tbody tr:last-child td:first-child{border-radius:0 0 10px 0}",
@@ -235,19 +237,19 @@ function PortalHome(p) {
     {
       k: "kb", name: "Knowledge Base", on: acc.kb, color: "#1C34B8", bg: "rgba(43,75,242,.12)",
       desc: "Topics and guides the team writes and keeps up to date — add, edit or remove them as we grow.",
-      stats: [h(Chip, { key: "c", k: "mut" }, "Topics · Guides · Policies")],
+      stats: [],
       open: go("kb/index.html")
     },
     {
       k: "hr", name: "Human Resources", on: acc.hr !== "none", color: "#1C34B8", bg: "rgba(43,75,242,.12)",
       desc: "Company news, events and RSVPs, surveys, performance reviews, the people directory and recognition — everything people-related in one place.",
-      stats: acc.hr === "none" ? [] : [h(Chip, { key: "r", k: "blue" }, tr(acc.hr === "Admin" ? "HR admin" : "Member")), h(Chip, { key: "c", k: "mut" }, "News · Events · Surveys · Reviews")],
+      stats: acc.hr === "none" ? [] : [h(Chip, { key: "r", k: "blue" }, tr(acc.hr === "Admin" ? "HR admin" : "Member"))],
       open: go("hr/index.html")
     },
     {
       k: "expenses", name: "Business Expenses", on: acc.expenses, color: "#1C34B8", bg: "rgba(43,75,242,.12)",
       desc: "The company's expenses with the Israeli tax recognition rules built in, receipts, and a report for the accountant.",
-      stats: [h(Chip, { key: "c", k: "mut" }, "Rules · Receipts · Report")],
+      stats: [],
       open: go("expenses/index.html")
     }
   ];
@@ -274,8 +276,7 @@ function PortalHome(p) {
       h("div", { className: "hello" },
         h("div", null,
           h("h1", null, tr(greet, { name: firstName(user) })),
-          h("div", { className: "cap" }, ilLong(todayStr()), " · ", "Where would you like to start?")),
-        h(Btn, { kind: "t", onClick: p.onSignOut }, "Sign out")),
+          h("div", { className: "cap" }, ilLong(todayStr()), " · ", "Where would you like to start?"))),
 
       /* phones: QR time reporting — scan the shift code on the desk */
       acc.workdesk && can(user, "reportOwnTime") && IDPortal.isMobileDevice() ? h(QRTimeCard, { db: db, user: user }) : null,
@@ -299,7 +300,7 @@ function PortalHome(p) {
             h("span", { className: "ticon" }, h(AppGlyph, { kind: t.k })),
             h("div", { className: "tname" }, t.name)),
           h("div", { className: "tdesc" }, t.desc),
-          h("div", { className: "tstats" }, t.on ? t.stats : h(Chip, { k: "mut" }, h(Icon, { n: "lock", size: 12, style: { display: "inline-block", verticalAlign: "-1px", marginInlineEnd: 4 } }), "No access")),
+          !t.on || t.stats.length ? h("div", { className: "tstats" }, t.on ? t.stats : h(Chip, { k: "mut" }, h(Icon, { n: "lock", size: 12, style: { display: "inline-block", verticalAlign: "-1px", marginInlineEnd: 4 } }), "No access")) : null,
           t.on ? h("span", { className: "tgo" }, tr("Open {app}", { app: tr(t.name) }), h("span", { "aria-hidden": "true" }, WDI18N.he ? "←" : "→")) : null);
       })),
 
