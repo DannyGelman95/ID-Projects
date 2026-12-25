@@ -23447,6 +23447,7 @@ function ListEditor(pp) {
 var MGMT_SECTIONS = [
   { k: "people",       label: "People",                   show: function (u) { return can(u, "assignPeople") || can(u, "manageClientsProjects") || can(u, "manageEmployeesRoles"); } },
   { k: "teams",        label: "Teams",                    show: function (u) { return can(u, "manageTeams"); } },
+  { k: "contracts",    label: "Contracts & Agreements",   show: function (u) { return WDContracts.visible(u); } },
   { k: "clients",      label: "Clients",                  show: function (u) { return can(u, "assignPeople") || can(u, "manageClientsProjects") || can(u, "viewBudgets"); } },
   { k: "projects",     label: "Projects",                 show: function (u) { return can(u, "assignPeople") || can(u, "manageClientsProjects") || can(u, "viewBudgets"); } },
   { k: "wos",          label: "Work Orders",              show: function (u) { return can(u, "viewBudgets") || can(u, "createWorkOrders") || can(u, "manageClientsProjects"); } },
@@ -24219,6 +24220,8 @@ function MgmtPanel(p) {
   var canLists = can(user, "manageClientsProjects");
 
   if (section === "linkHours") return h(LinkHoursPanel, { db: db, user: user, mutate: p.mutate });
+
+  if (section === "contracts") return h(ContractsPanel, { db: db, user: user });
 
   if (section === "teams") return h(TeamsPanel, { db: db, user: user, mutate: p.mutate });
 
@@ -25453,6 +25456,7 @@ function MobileApp(p) {
 </script>
 <script src="workdesk/workdesk-seed.js"></script>
 <script src="workdesk/portal-home.js"></script>
+<script src="workdesk/contracts.js"></script>
 <script>"use strict";
 /* =====================================================================
    Application shell — §14.3 tab bar, §6.4 session, §8.3 my assignments
@@ -25774,6 +25778,7 @@ function App() {
   }, []);
 
   var user = sessionId ? byId(db.users, sessionId) : null;
+  WDContracts.useAccess(sessionId);
   var pcs = useState(false), pwChange = pcs[0], setPwChange = pcs[1];
 
   function signIn(u, provider) {

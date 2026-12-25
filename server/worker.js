@@ -11,8 +11,10 @@
      GET  /repos/{owner}/{repo}, /repos/{owner}/{repo}/branches/{branch}
      GET, PUT          …/contents/{data file}
      GET, PUT, DELETE  …/contents/receipts/…  and  …/contents/attachments/…
+   and /contracts/…, which has rules and storage of its own (contracts.js).
    ===================================================================== */
 import { view, apply, person, mayFile, isLive } from "./policy.js";
+import { contracts } from "./contracts.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 class Refuse extends Error { constructor(status, message) { super(message); this.status = status; } }
@@ -109,6 +111,7 @@ const note = (m, u) => String(m || "Portal: data saved").replace(/\s+/g, " ").sl
 async function answer(request, env) {
   const url = new URL(request.url), root = `/repos/${env.OWNER}/${env.REPO}`, method = request.method;
   const claims = await claimsOf(request, env);
+  if (/^\/contracts(\/|$)/.test(url.pathname)) return contracts({ request, env, claims, path: url.pathname, load, json, Refuse });
   if (!url.pathname.startsWith(root)) throw new Refuse(404, "Not found");
   let path; try { path = decodeURIComponent(url.pathname.slice(root.length)); } catch { throw new Refuse(404, "Not found"); }
   if (method === "GET" && path === "") return json({ private: true, default_branch: env.BRANCH, permissions: { pull: true, push: true } });
