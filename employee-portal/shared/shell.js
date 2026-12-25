@@ -31,11 +31,12 @@
   /* ---------- the apps ---------- */
   var ic = {
     home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
-    wd: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    tk: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="16.5" y="4" width="4" height="13" rx="1.5"/>',
-    kb: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M9 11h4M11 9v4"/>',
-    hr: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.5 6-5.5s5.5 1.9 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17.5 14.3c2 .4 3.1 2 3.5 4.7"/>',
-    ex: '<path d="M5 3.5h14v17l-2.4-1.6-2.3 1.6-2.3-1.6-2.3 1.6-2.3-1.6L5 20.5z"/><path d="M8.5 8.5h7M8.5 12.5h7"/>',
+    /* the five apps: a line drawing with one tinted part. The home page's cards use these same drawings (IDPortal.appIcon) */
+    wd: '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".26"/><path d="M12 6.8V12l3.6 2.2"/>',
+    tk: '<rect x="3" y="3.5" width="7.5" height="17" rx="2.2" fill="currentColor" fill-opacity=".26"/><rect x="13.5" y="3.5" width="7.5" height="9.5" rx="2.2"/><path d="m13.8 18.3 2.2 2.2 4.6-4.6"/>',
+    kb: '<path d="M12 6.3C10 4.7 7 4 3.6 4.2A.6.6 0 0 0 3 4.8v12.6c0 .3.3.6.6.6 3.4-.2 6.4.5 8.4 2z" fill="currentColor" fill-opacity=".26"/><path d="M12 6.3c2-1.6 5-2.3 8.4-2.1.3 0 .6.3.6.6v12.6c0 .3-.3.6-.6.6-3.4-.2-6.4.5-8.4 2"/><path d="M15.3 9.3c.9-.3 1.7-.5 2.6-.6M15.3 13c.9-.3 1.7-.5 2.6-.6"/>',
+    hr: '<circle cx="9" cy="7.6" r="3.6" fill="currentColor" fill-opacity=".26"/><path d="M2.5 20c.3-3.9 3-6 6.5-6s6.2 2.1 6.5 6z" fill="currentColor" fill-opacity=".26"/><path d="M15.6 4.2a3.6 3.6 0 0 1 0 6.8M18.3 14.7c1.9.9 3 2.7 3.2 5.3"/>',
+    ex: '<path d="M4.5 4.7A1.7 1.7 0 0 1 6.2 3h11.6a1.7 1.7 0 0 1 1.7 1.7V21l-2.5-1.7-2.5 1.7-2.5-1.7L9.5 21 7 19.3 4.5 21z" fill="currentColor" fill-opacity=".26"/><path d="M8.5 8h7M8.5 11.7h7M8.5 15.4h3.5"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M4.6 7.4l2.2 1.3M17.2 15.3l2.2 1.3M4.6 16.6l2.2-1.3M17.2 8.7l2.2-1.3"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.2L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4.2L20 15M20 20v-5h-5"/>',
     out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
@@ -67,10 +68,9 @@
     "[dir=rtl] .gs-rail{box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}",
     ".gs-rail a,.gs-rail button{position:relative;width:44px;height:44px;border-radius:13px;border:0;background:transparent;color:var(--c,#EEF1FF);display:grid;place-items:center;cursor:pointer;text-decoration:none;padding:0}",
     ".gs-rail a:hover,.gs-rail button:hover{background:rgba(255,255,255,.1)}",
-    ".gs-rail a[aria-current=page]{background:rgba(255,255,255,.12)}",
-    ".gs-rail a[aria-current=page]::before{content:'';position:absolute;inset-inline-start:-12px;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:#2B4BF2}",
-    "[dir=rtl] .gs-rail a[aria-current=page]::before{border-radius:4px 0 0 4px}",
-    ".gs-rail .gs-i{width:22px;height:22px}",
+    ".gs-rail a[aria-current=page]{background:#2B4BF2;color:#fff}",
+    ".gs-rail a.gs-logo[aria-current=page]{background:transparent}",
+    ".gs-rail .gs-i{width:24px;height:24px}",
     ".gs-rail .gs-logo{width:48px;height:48px;margin-bottom:8px}.gs-rail .gs-logo svg{width:38px;height:38px}",
     ".gs-rail .gs-sp{flex:1}",
     ".gs-rail .off{opacity:.4}",
@@ -84,7 +84,7 @@
     ".gs-menu{display:none}",
     "@media (max-width:860px){html.gs-on body{padding-inline-start:0 !important}.gs-rail{transform:translateX(-100%);transition:transform .2s}[dir=rtl] .gs-rail{transform:translateX(100%)}html.gs-open .gs-rail{transform:none}.gs-menu{display:grid;position:fixed;inset-block-end:14px;inset-inline-start:12px;z-index:901;width:46px;height:46px;border-radius:50%;border:0;background:#0E1222;color:#fff;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;padding:0}.gs-menu svg{width:22px;height:22px}.gs-scrim{position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:899}}",
     /* settings dialog */
-    "dialog.gs-dlg{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--panel,var(--card,#fff));color:var(--ink,#0E1222);box-shadow:0 30px 80px -20px rgba(0,0,0,.45);font-family:'Heebo',system-ui,sans-serif;font-size:14.5px;overflow:auto;z-index:1000}",
+    "dialog.gs-dlg{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--panel,var(--card,var(--surface,#fff)));color:var(--ink,#0E1222);box-shadow:0 30px 80px -20px rgba(0,0,0,.45);font-family:'Heebo',system-ui,sans-serif;font-size:14.5px;overflow:auto;z-index:1000}",
     "dialog.gs-dlg::backdrop{background:rgba(10,16,28,.5)}",
     ".gs-dlg h2{margin:0;font-size:19px;font-weight:700;padding:18px 22px 4px}",
     ".gs-dlg h3{margin:0;padding:14px 22px 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#81879E;font-weight:700}",
@@ -93,13 +93,13 @@
     ".gs-row .gs-t{flex:1;display:flex;flex-direction:column;line-height:1.35}.gs-row small{color:#81879E}",
     ".gs-seg{display:inline-flex;border:1px solid rgba(128,140,160,.4);border-radius:11px;overflow:hidden}",
     ".gs-seg button{border:0;background:transparent;color:inherit;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}",
-    ".gs-seg button[aria-pressed=true]{background:#2B4BF2;color:#0E1222}",
+    ".gs-seg button[aria-pressed=true]{background:#2B4BF2;color:#fff}",
     ".gs-sw{width:40px;height:23px;border-radius:999px;background:rgba(128,140,160,.45);border:0;position:relative;cursor:pointer;padding:0}",
     ".gs-sw::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .15s}",
     ".gs-sw[aria-checked=true]{background:#2B4BF2}.gs-sw[aria-checked=true]::after{transform:translateX(17px)}[dir=rtl] .gs-sw[aria-checked=true]::after{transform:translateX(-17px)}",
     ".gs-foot{display:flex;gap:8px;justify-content:space-between;padding:14px 22px 18px;flex-wrap:wrap}",
     ".gs-btn{border:1px solid rgba(128,140,160,.45);background:transparent;color:inherit;border-radius:11px;padding:8px 15px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}",
-    ".gs-btn.pri{background:#2B4BF2;border-color:#2B4BF2;color:#0E1222}",
+    ".gs-btn.pri{background:#2B4BF2;border-color:#2B4BF2;color:#fff}",
     /* the preferences themselves */
     "html.gp-large{zoom:1.1}",
     "html.gp-calm *,html.gp-calm *::before,html.gp-calm *::after{transition:none !important;animation:none !important}",
@@ -179,6 +179,8 @@
     drawSettings(); if (!dlg.open) dlg.showModal();
   }
   G.openSettings = openSettings;
+  G.mark = MARK;
+  G.appIcon = function (key) { var a = APPS.filter(function (x) { return x.key === key; })[0]; return a ? svg(ic[a.id]) : ""; };
 
   /* ---------- go ---------- */
   function start() { build(); setInterval(build, 700); window.addEventListener("hashchange", function () { lastKey = ""; build(); }); }

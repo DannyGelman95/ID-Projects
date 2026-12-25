@@ -36,6 +36,7 @@ var PORTAL_CSS = [
 ".tile::before{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:var(--tc,var(--green))}",
 ".tile .ticon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--tbg,var(--wash));color:var(--tc,var(--deep));flex:0 0 auto}",
 ".tile .ticon svg{width:30px;height:30px}",
+".aglyph{display:contents}",
 ".tile .tname{font:700 19px/1.2 var(--font)}",
 ".tile .tdesc{font-size:13.5px;color:var(--muted);line-height:1.5}",
 ".tile .tstats{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}",
@@ -100,8 +101,6 @@ var RTL_CSS = [
 "[dir=rtl] .tbl th .sa{margin-left:0;margin-right:5px}",
 "[dir=rtl] .tbl th .rz{right:auto;left:0}",
 "[dir=rtl] .tbl th.dragover{box-shadow:inset -3px 0 0 var(--green)}",
-"[dir=rtl] .tbl tr.pend td:first-child{box-shadow:inset -3px 0 0 var(--amber)}",
-"[dir=rtl] .tbl tr.canc td:first-child{box-shadow:inset -3px 0 0 var(--err)}",
 "[dir=rtl] select{background-position:left 9px center}",
 "[dir=rtl] .fld select{padding-right:9px;padding-left:28px}",
 "[dir=rtl] .minisel{padding:4px 8px 4px 24px;background-position:left 7px center}",
@@ -111,11 +110,9 @@ var RTL_CSS = [
 "[dir=rtl] .seg button+button{border-left:0;border-right:1px solid var(--line)}",
 "[dir=rtl] .pk{padding:3px 4px 3px 11px}",
 "[dir=rtl] .pk.plain{padding-left:11px;padding-right:11px}",
-"[dir=rtl] .tab{border-radius:10px 10px 0 0}",
 "[dir=rtl] .tbg .tbl-l{margin-right:0;margin-left:2px}",
 "[dir=rtl] .copy,[dir=rtl] .msacc,[dir=rtl] .ms-opt,[dir=rtl] .pop button{text-align:right}",
 "[dir=rtl] .pop{right:auto;left:0}",
-"[dir=rtl] .pcard{border-left:0;border-right:3px solid var(--teal)}",
 "[dir=rtl] .pill .badge{margin-left:0;margin-right:5px}",
 "[dir=rtl] .att{padding:2px 10px 2px 4px}",
 "[dir=rtl] .mnav .badge{right:auto;left:calc(50% - 20px)}",
@@ -142,16 +139,12 @@ function LangSwitch(p) {
 }
 
 var APP_GLYPHS = {
-  workdesk: [["circle", { cx: 12, cy: 10, r: 6.5 }], ["path", { d: "M12 6.8V10l2.4 1.6" }], ["path", { d: "M4 20c2.3-2.2 4.7-2.2 8 0s5.7 2.2 8 0" }]],
-  taskana: [["rect", { x: 3.5, y: 4, width: 5, height: 15, rx: 1.5 }], ["rect", { x: 10, y: 4, width: 5, height: 10, rx: 1.5 }], ["rect", { x: 16.5, y: 4, width: 4, height: 7, rx: 1.5 }], ["path", { d: "M11.2 17.5l1.6 1.6 3.2-3.4" }]],
-  handbook: [["path", { d: "M4 4.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H4z" }], ["path", { d: "M20 4.5h-4.5A2.5 2.5 0 0 0 13 7v13a2.5 2.5 0 0 1 2.5-2.5H20z" }], ["path", { d: "M6.5 8.5h3.5M6.5 11.5h3.5" }]],
-  kb: [["path", { d: "M9 18h6M10 21h4" }], ["path", { d: "M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z" }], ["path", { d: "M12 7v3.5M10.4 9h3.2" }]],
-  hr: [["circle", { cx: 9, cy: 8, r: 3.2 }], ["path", { d: "M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5" }], ["path", { d: "M17.5 12.8l-.9-.8c-1.3-1.2-2.1-1.9-2.1-2.9 0-.8.6-1.4 1.4-1.4.5 0 .9.2 1.2.6.3-.4.7-.6 1.2-.6.8 0 1.4.6 1.4 1.4 0 1-.8 1.7-2.1 2.9z" }]],
-  expenses: [["path", { d: "M5 3.5h14v17l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 20.5z" }], ["path", { d: "M8.5 8.5h7M8.5 12.5h7" }]],
   news: [["path", { d: "M4 5h12v14H6a2 2 0 0 1-2-2z" }], ["path", { d: "M16 9h4v8a2 2 0 0 1-4 0" }], ["path", { d: "M7.5 9h5M7.5 12.5h5M7.5 16h3" }]],
   install: [["rect", { x: 7, y: 2.5, width: 10, height: 19, rx: 2.5 }], ["path", { d: "M12 7v7M9.3 11.5L12 14.2l2.7-2.7M10.5 18.5h3" }]]
 };
 function AppGlyph(p) {
+  var own = IDPortal.appIcon ? IDPortal.appIcon(p.kind) : "";   // the five apps: the side rail's own drawing (shared/shell.js)
+  if (own) return h("span", { className: "aglyph", dangerouslySetInnerHTML: { __html: own } });
   return h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: p.style },
     (APP_GLYPHS[p.kind] || []).map(function (g, i) { return h(g[0], Object.assign({ key: i }, g[1])); }));
 }
@@ -316,7 +309,7 @@ function PortalHome(p) {
         acc.workdesk && (can(user, "reportExpenses") || can(user, "approveExpenses")) ? h("button", { type: "button", onClick: function () { p.onOpen("expenses"); } }, h(Icon, { n: "receipt", size: 16 }), "Expenses") : null,
         acc.workdesk && p.approvals ? h("button", { type: "button", onClick: function () { p.onOpen("approvals"); } }, h(Icon, { n: "approve", size: 16 }), "Approvals") : null,
         acc.taskana !== "none" ? h("a", { href: "taskana/index.html#/my" }, h(Icon, { n: "tasks", size: 16 }), "My tasks") : null,
-        h("a", { href: "install/index.html" }, h(AppGlyph, { kind: "install", style: { width: 16, height: 16 } }), "Install on your phone")),
+        h("button", { type: "button", id: "install-phone", "aria-haspopup": "dialog", onClick: function () { IDPortal.openInstall(); } }, h(AppGlyph, { kind: "install", style: { width: 16, height: 16 } }), "Install on your phone")),
 
       h("div", { className: "hubfoot" },
         h("span", null, "I&D Projects Employee Portal · WorkDesk · Taskana · Knowledge Base · Human Resources · Business Expenses"),

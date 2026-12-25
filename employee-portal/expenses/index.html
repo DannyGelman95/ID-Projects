@@ -15,8 +15,8 @@ document.documentElement.setAttribute("data-theme",v);}catch(e){}})();
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../shared/fonts/fonts.css">
-<link rel="stylesheet" href="../shared/chrome.css?v=2">
-<link rel="stylesheet" href="../shared/design.css?v=2">
+<link rel="stylesheet" href="../shared/chrome.css?v=3">
+<link rel="stylesheet" href="../shared/design.css?v=3">
 <style>
 :root{
   --paper:#F6F7FD; --surface:#FFFFFF; --wash:#EEF1FF; --sunk:#E6E9F4;
@@ -52,9 +52,10 @@ p{margin:0}
 a{color:var(--accent)}
 .num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
 .shell{max-width:960px;margin:0 auto;padding:0 16px calc(90px + env(safe-area-inset-bottom))}
-#tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:10px;overflow-x:auto;scrollbar-width:none}
-#tabs button{flex:0 0 auto;font:600 15px var(--sans);min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer}
-#tabs button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+#tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:0 0 auto;font:600 15px var(--sans);min-height:44px;padding:0 16px;border:0;border-radius:11px;background:none;color:var(--muted);cursor:pointer}
+#tabs button:hover{background:var(--wash)}
+#tabs button[aria-selected=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
 body main#main{padding-block:22px 0}
 .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .head h1{margin-inline-end:auto}
@@ -212,7 +213,7 @@ td small.need{color:var(--bad)}
 <script src="../shared/portal.js"></script>
 <script src="../shared/msauth.js"></script>
 <script src="../shared/datafile.js"></script>
-<script src="../shared/shell.js?v=1"></script>
+<script src="../shared/shell.js?v=2"></script>
 <script src="rules.js"></script>
 <script src="calc.js"></script>
 <script src="store.js"></script>

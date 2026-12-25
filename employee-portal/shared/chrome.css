@@ -9,7 +9,6 @@
 .topbar{
   position:sticky; top:0; z-index:60;
   background:#0E1222; color:#E3E8F8; font-family:var(--sans);
-  border-bottom:3px solid #FF6B4A;
 }
 .topbar-in{max-width:1400px; margin:0 auto; padding:7px 20px; min-height:54px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px}
 .topbar .wordmark{display:flex; align-items:center; gap:10px; margin:0; flex:0 0 auto; text-decoration:none}
@@ -60,16 +59,16 @@
 .toc:empty{display:none}
 .toc h2{font-family:var(--sans); font-size:11px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
 [dir="rtl"] .toc h2{letter-spacing:0; text-transform:none; font-size:12px}
-.toc ol{list-style:none; margin:0 0 22px; padding:0; border-inline-start:1px solid var(--line)}
+.toc ol{list-style:none; margin:0 0 22px; padding:0; display:grid; gap:2px}
 .toc li{margin:0}
 .toc a{
-  display:block; padding:4px 12px; margin-inline-start:-1px; border-inline-start:2px solid transparent;
+  display:block; padding:6px 12px; border-radius:9px;
   color:var(--muted); text-decoration:none; line-height:1.35;
 }
-.toc a:hover{color:var(--ink); border-inline-start-color:var(--line)}
+.toc a:hover{color:var(--ink); background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .toc a.l2{padding-inline-start:24px; font-size:13px}
 .toc a.cur{color:var(--ink); font-weight:600}
-.toc a.on{color:var(--accent-ink); border-inline-start-color:var(--accent); font-weight:600}
+.toc a.on{color:var(--accent-ink); background:color-mix(in srgb,var(--accent) 12%,transparent); font-weight:600}
 .toc a.locked{opacity:.5}
 
 @media (max-width:1020px){

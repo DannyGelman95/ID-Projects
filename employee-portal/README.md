@@ -64,6 +64,11 @@ second token that only those people have.
 - Entries are the `expenses` section of the data file. Receipts are files in the data repository: `receipts/<year>/…`.
 - The report is for the accountant. It is not an official form and not tax advice.
 
+## Icons and "Install on your phone"
+The five apps' icons are drawn once, in `shared/shell.js` (`ic`); the side rail and the home page's cards both use them (`IDPortal.appIcon`).
+`shared/install.js` is the window behind "Install on your phone": steps for iPhone and Android and a QR code of the portal's
+own address with `?install=1`, which opens the same steps on the phone. The code is drawn in the browser (`vendor/qrcode.js`).
+
 ## Layout
 `index.html` (portal + WorkDesk) · `taskana/` · `hr/` · `kb/` · `expenses/` · `shared/` · `workdesk/` · `icons/` · `vendor/` · `config.js`
 
