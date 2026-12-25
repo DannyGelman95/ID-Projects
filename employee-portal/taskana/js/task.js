@@ -234,6 +234,7 @@ function attachmentsSection(t, ro) {
       var mayRemove = !ro && (a.addedBy === me().id || isManager());
       return h("div", { class: "list-item static" }, icon(a.kind === "link" ? "link" : "clip"),
         a.kind === "link" ? h("a", { href: a.url, target: "_blank", rel: "noopener noreferrer", class: "grow ellipsis" }, a.name || a.url)
+          : a.ghPath && IDPMs.on ? h("button", { class: "linklike grow ellipsis", style: { textAlign: "start" }, onclick: function () { IDPMs.openFile(a.ghPath, a.name).catch(function (e) { toast(tr(e.message)); }); } }, a.name)
           : a.driveItemId || a.ghPath ? h("a", { href: a.url, target: "_blank", rel: "noopener noreferrer", class: "grow ellipsis", title: tr("Opens in {w}", { w: a.ghPath ? "GitHub" : "OneDrive" }) }, a.name)
           : h("a", { href: a.data, download: a.name, class: "grow ellipsis" }, a.name),
         h("span", { class: "muted small" }, (a.kind === "file" ? fmtBytes(a.size) + " · " : "") + userName(a.addedBy)),

@@ -34,6 +34,11 @@ function afterDataLoaded() {
 /* ---------- start-up: with Entra ID, the portal's Microsoft account gives Taskana its OneDrive token ---------- */
 function authInit() {
   if (!ENTRA) { afterDataLoaded(); return Promise.resolve(); }
+  if (IDPMs.on) {                                              // Microsoft sign-in through the portal's server
+    Auth.phase = "starting";
+    return IDPMs.init().then(function (acc) { Auth.pca = IDPMs.client(); Auth.account = acc; }, function (e) { Auth.error = tr("Microsoft sign-in didn't finish: {m}", { m: (e && e.message) || String(e) }); })
+      .then(function () { Auth.phase = ""; });
+  }
   var Cls = window.TASKANA_MSAL || (window.msal && window.msal.PublicClientApplication);
   if (!Cls) { Auth.error = tr("The Microsoft sign-in component didn't load. Reload the page."); return Promise.resolve(); }
   if (!/^https?:$/.test(location.protocol)) { Auth.error = tr("Microsoft sign-in needs Taskana to be opened from its web address (https://…), not from a file on disk."); return Promise.resolve(); }

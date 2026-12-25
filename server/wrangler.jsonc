@@ -1,0 +1,14 @@
+{
+  "name": "employee-portal",
+  "main": "worker.js",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-25",
+  "observability": { "enabled": true },
+  // Not secrets. The one secret is GITHUB_TOKEN: a fine-grained token for the data repository only, Contents: read and write.
+  "vars": {
+    "OWNER": "DannyGelman95", "REPO": "ID-Projects-Data", "BRANCH": "main", "DATA_FILE": "ID-Projects-Data.json",
+    "TENANT_ID": "d2a7c5da-e78b-4c06-9f61-4715218ad3c0", "CLIENT_ID": "60167503-4ea8-4aa2-b941-116004b1a073",
+    "DOMAIN": "@id-projects.com", "ORIGINS": "https://dannygelman95.github.io"
+  }
+}

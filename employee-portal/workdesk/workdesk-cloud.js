@@ -34,6 +34,7 @@ var WDCloud = (function () {
   if (STORAGE === "github" && !(C.github.owner && C.github.repo)) STORAGE = "local";
   var REMOTE = STORAGE !== "local";
   var GRAPH = "https://graph.microsoft.com/v1.0", GH = "https://api.github.com", SCOPES = ["User.Read", "Files.ReadWrite.All"];
+  var MS = !!(window.IDPMs && IDPMs.on && STORAGE === "github");      // Microsoft sign-in through the portal's server
   var FILE = C.onedrive.fileName;
 
   var S = { state: "idle", error: "", folder: null, etag: null, baseText: null, base: null, data: null, dirty: false, busy: false, again: false, timer: null, retry: null, lastSync: null, size: 0, pca: null, account: null, hooks: null };
@@ -55,7 +56,7 @@ var WDCloud = (function () {
   function netError(w) { var e = new Error("Can't reach " + w + ". Check the connection."); e.network = true; return e; }
   function utf8ToB64(text) { var b = new TextEncoder().encode(text), s = ""; for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
   function b64ToUtf8(b64) { var bin = atob(b64.replace(/\s+/g, "")), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
-  function where() { return STORAGE === "github" ? "GitHub" : "OneDrive"; }
+  function where() { return MS ? "I&D Projects" : STORAGE === "github" ? "GitHub" : "OneDrive"; }
   /* the uploaded form: the backup wrapper without the export time, so unchanged data uploads nothing */
   function fileText(data) { return JSON.stringify({ app: "idp-workdesk", version: 7, data: data }); }
   function parseFile(text) {
@@ -67,6 +68,12 @@ var WDCloud = (function () {
 
   /* ---------- Microsoft Entra ID ---------- */
   function initEntra() {
+    if (MS) return IDPMs.init().then(function (acc) {
+      S.pca = IDPMs.client(); S.account = acc;
+      if (!acc && IDPMs.wanted()) { IDPMs.login(); return new Promise(function () {}); }
+      if (acc) IDPMs.wanted();
+      return acc;
+    });
     var Cls = window.WORKDESK_MSAL || (window.msal && window.msal.PublicClientApplication);
     if (!Cls) return Promise.reject(new Error("The Microsoft sign-in component didn't load. Reload the page."));
     if (!/^https?:$/.test(location.protocol)) return Promise.reject(new Error("Microsoft sign-in needs WorkDesk to be opened from its web address (https://…), not from a file on disk."));
@@ -91,6 +98,7 @@ var WDCloud = (function () {
     });
   }
   api.login = function (email) {
+    if (MS) return IDPMs.login(email);
     if (!S.pca) return;
     var req = { scopes: SCOPES, domainHint: C.domain.slice(1), prompt: email ? "login" : "select_account" };
     if (email) req.loginHint = email;
@@ -99,7 +107,7 @@ var WDCloud = (function () {
   api.signOut = function () {
     try { localStorage.removeItem("idp-workdesk-session"); } catch (e) {}
     if (!ENTRA) return;
-    clearCache();
+    clearCache(); if (MS) IDPMs.clearCaches();
     forget(S.account).then(function () { location.reload(); });
   };
 
@@ -164,19 +172,20 @@ var WDCloud = (function () {
   };
 
   /* ---------- GitHub (contents API) ---------- */
-  function ghToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+  function ghToken() { if (MS) return "microsoft"; try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
   function repo() { return "/repos/" + encodeURIComponent(C.github.owner) + "/" + encodeURIComponent(C.github.repo); }
   function ghFile(n) { return (C.github.path ? C.github.path.replace(/\/+$/, "") + "/" : "") + n; }
   function ghPath(n) { return repo() + "/contents/" + ghFile(n).split("/").map(encodeURIComponent).join("/"); }
   function ghFetch(method, path, body, accept) {
     var tok = ghToken();
     if (!tok) { var e0 = new Error("WorkDesk needs a GitHub access token on this device."); e0.token = true; return Promise.reject(e0); }
-    return fetch(GH + path, { method: method, cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
+    return (MS ? IDPMs.request(method, path, body, accept) : fetch(GH + path, { method: method, cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }))
       .then(function (res) {
+        if (MS) return res;
         if (res.status === 401) { var e = new Error("GitHub refused the access token — it may have expired or been revoked."); e.token = true; throw e; }
         if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0") { var e2 = new Error("GitHub's hourly request limit was reached. WorkDesk tries again shortly."); e2.network = true; throw e2; }
         return res;
-      }, function () { throw netError("GitHub"); });
+      }, function () { throw netError(where()); });
   }
   function ghJSON(m, p, b) { return ghFetch(m, p, b).then(function (r) { if (!r.ok) return httpError(r).then(function (e) { throw e; }); return r.json(); }); }
   var GITHUB = {
@@ -313,11 +322,11 @@ var WDCloud = (function () {
     var box = el("div", { style: "position:fixed;inset:0;z-index:950;background:rgba(9,13,21,.45);display:grid;place-items:center;padding:16px", onclick: function (e) { if (e.target === box) box.remove(); } },
       el("div", { class: "authcard", style: "max-width:520px" },
         el("div", { class: "h3", style: "margin-bottom:8px" }, "Where WorkDesk's data lives"),
-        el("p", { style: "font-size:13.5px;margin:0 0 8px" }, (STORAGE === "github" ? "GitHub repository " : "OneDrive folder ") + (f.name || "")),
-        f.webUrl ? el("p", { style: "font-size:13px;margin:0 0 8px" }, el("a", { href: f.webUrl, target: "_blank", rel: "noopener noreferrer" }, "Open " + FILE)) : null,
+        el("p", { style: "font-size:13.5px;margin:0 0 8px" }, MS ? "The company's private data file, opened by the portal's server for your Microsoft account." : (STORAGE === "github" ? "GitHub repository " : "OneDrive folder ") + (f.name || "")),
+        f.webUrl && !MS ? el("p", { style: "font-size:13px;margin:0 0 8px" }, el("a", { href: f.webUrl, target: "_blank", rel: "noopener noreferrer" }, "Open " + FILE)) : null,
         el("p", { class: "cap", style: "margin:0 0 12px" }, STORAGE === "github" ? "Every save is a commit on the " + C.github.branch + " branch, so its history is the backup." : "A dated copy goes to backups/ once a day."),
         el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
-          STORAGE === "github" ? el("button", { class: "btn d sm", onclick: function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} clearCache(); location.reload(); } }, "Remove the GitHub token from this browser") : null,
+          STORAGE === "github" && !MS ? el("button", { class: "btn d sm", onclick: function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} clearCache(); location.reload(); } }, "Remove the GitHub token from this browser") : null,
           el("button", { class: "btn sm", onclick: function () { box.remove(); } }, "Close"))));
     document.body.appendChild(box);
   };
@@ -345,6 +354,7 @@ var WDCloud = (function () {
         try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
         S.error = ""; next();
       } }, "Connect")),
+      window.IDPMs && IDPMs.available ? el("div", { style: "margin-top:12px;padding-top:12px;border-top:1px solid var(--line)" }, el("button", { class: "btn", id: "wd-use-ms", style: "width:100%", onclick: function () { IDPMs.use(true); } }, "Sign in with Microsoft")) : null,
       el("p", { class: "cap", style: "margin:10px 0 0" }, "The token stays in this browser only.")));
     inp.focus();
   }
@@ -365,13 +375,18 @@ var WDCloud = (function () {
   function errorScreen(root, retry) {
     screen(root, "Can't open WorkDesk", el("div", null, errorBanner(S.error),
       el("div", { style: "display:flex;gap:8px" }, el("button", { class: "btn p", onclick: retry }, "Try again"),
-        STORAGE === "github" ? el("button", { class: "btn t", onclick: function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.reload(); } }, "Use another token") : null,
+        STORAGE === "github" && !MS ? el("button", { class: "btn t", onclick: function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.reload(); } }, "Use another token") : null,
         ENTRA ? el("button", { class: "btn t", onclick: api.signOut }, "Sign out") : null)));
   }
   function splash(root, text) { screen(root, text, el("div", { class: "cap" }, "One moment…")); }
 
   /* match the Microsoft account to a person; someone new waits for activation */
   function bindAccount(d) {
+    if (MS) {                                                  // the server already matched the account to a person
+      var id = S.account.localAccountId || (S.account.idTokenClaims || {}).oid, me = d.users.filter(function (x) { return x.entraId && x.entraId === id; })[0];
+      try { if (me) localStorage.setItem("idp-workdesk-session", me.id); else localStorage.removeItem("idp-workdesk-session"); } catch (e) {}
+      return;
+    }
     var acc = S.account, H = S.hooks, email = acc.username.toLowerCase(), oid = acc.localAccountId || (acc.idTokenClaims || {}).oid || "", name = (acc.name || email.split("@")[0]).trim();
     var norm = function (s) { return (s || "").toLowerCase().replace(/[^a-z֐-׿]+/g, " ").trim(); };
     var u = (oid && d.users.filter(function (x) { return x.entraId === oid; })[0]) || d.users.filter(function (x) { return (x.email || "").toLowerCase() === email; })[0] ||

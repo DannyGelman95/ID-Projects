@@ -15,6 +15,7 @@ var EXStore = (function () {
   var REPO = "/repos/" + encodeURIComponent(g.owner) + "/" + encodeURIComponent(own ? C.expenses.repo : g.repo), BRANCH = own ? "main" : C.dataBranch || "main";
   function fail(m, tok) { var e = new Error(m); e.token = !!tok; return e; }
   function gh(method, path, body, accept) {
+    if (IDPMs.on) return IDPMs.request(method, path, body, accept).catch(function () { throw fail("אין חיבור לשרת הפורטל. הנתונים לא נשמרו."); });
     var tok = ""; try { tok = localStorage.getItem(TOKEN) || ""; } catch (e) {}
     if (!tok && own) return Promise.reject(fail("צריך להזין פעם אחת במכשיר הזה את אסימון הגישה להוצאות.", true));
     if (!tok) return Promise.reject(fail("המכשיר עדיין לא מחובר לנתונים. פתחו את WorkDesk מפורטל העובדים, הזינו שם את אסימון הגישה, וחזרו לכאן."));
