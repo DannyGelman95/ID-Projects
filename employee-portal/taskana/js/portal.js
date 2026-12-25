@@ -131,8 +131,9 @@ function workOrderOf(t) { return t && t.workOrderId ? byId(db.workOrders || [], 
 function workOrdersOf(projectId) { return (db.workOrders || []).filter(function (w) { return w.projectId === projectId; }); }
 
 /* ---------- WorkDesk's figures (budgets, hours banks, hours on a task) ---------- */
-function wdHours(e) { return (Number(e.yellow) || 0) + (Number(e.blue) || 0); }
-function wdAllHours(e) { return (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }
+/* an entry holds hours; one saved before hour types were retired holds red (internal, outside any budget) / yellow / blue */
+function wdHours(e) { return e.hours != null ? Number(e.hours) || 0 : (Number(e.yellow) || 0) + (Number(e.blue) || 0); }
+function wdAllHours(e) { return e.hours != null ? Number(e.hours) || 0 : (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }
 /* the budget a project's (or work order's) time draws on: the work order's own, else the project's */
 function wdBudget(projectId, workOrderId) {
   var wd = wdData(); if (!wd || !projectId) return null;

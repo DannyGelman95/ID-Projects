@@ -17578,8 +17578,6 @@ var SELF_SELECTABLE = ["EMP", "SEN", "TL"];
 var PERM = {
   /* capability                EMP  SEN  TL   PM   OPS  FIN  CEO  EXT  VIEW */
   reportOwnTime:              ["Y","Y","Y","Y","Y","-","Y","Y","-"],
-  /* Blue - Management: only roles that manage client projects and tasks */
-  reportBlueTime:             ["-","-","Y","Y","Y","-","Y","-","-"],
   viewOthersTime:             ["-","-","T","P","Y","Y","Y","-","Y"],
   editOthersTime:             ["-","-","T","P","Y","-","Y","-","-"],
   approveTime:                ["-","-","T","P","Y","-","Y","-","-"],
@@ -17606,7 +17604,7 @@ var PERM = {
 /* Tasks live in Taskana, and who may open Taskana, the Handbook and the Knowledge
    Base is the person's portal access (Management → People), not this matrix. */
 var PERM_LABELS = {
-  reportOwnTime: "Report own time", reportBlueTime: "Report Blue \u00b7 management hours", viewOthersTime: "View others' time", editOthersTime: "Edit others' time",
+  reportOwnTime: "Report own time", viewOthersTime: "View others' time", editOthersTime: "Edit others' time",
   approveTime: "Approve time requests", planOwnWeek: "Plan own week", planOthersWeek: "Plan others' week",
   reportExpenses: "Report expenses", approveExpenses: "Approve expenses", viewBudgets: "View budgets",
   editBudgets: "Create / edit budgets", createWorkOrders: "Create work orders",
@@ -17743,9 +17741,18 @@ function AttachmentLinks(p) {
   }));
 }
 
-/* Yellow · Client and Blue · Management both draw on the personal allowance and on
-   the project / work-order budget. Red · Company draws on neither. */
-function allowanceHrs(e) { return (Number(e.yellow) || 0) + (Number(e.blue) || 0); }
+/* An entry (and a planned block) carries one figure: hours. Records saved before
+   hour types were retired hold red / yellow / blue instead; they are read as they
+   are and never rewritten, so no reported hour changes. */
+function workHrs(e) {
+  return e.hours != null ? Number(e.hours) || 0 : (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0);
+}
+/* the hours that draw on the personal allowance and the work-order budget: all of
+   them, except the internal (red) hours of an old record, which never did */
+function allowanceHrs(e) { return e.hours != null ? Number(e.hours) || 0 : (Number(e.yellow) || 0) + (Number(e.blue) || 0); }
+function isInternalClient(db, clientId) { return !!(byId(db.clients, clientId) || {}).isInternal; }
+/* the hours worked for clients (not for the company itself), for the utilisation figure */
+function clientHrs(db, e) { return isInternalClient(db, e.clientId) ? 0 : allowanceHrs(e); }
 
 /* ================= §8 the entitlement engine ================= */
 /* Returns { status, reason, softFlag, escalate } */
@@ -17759,50 +17766,42 @@ function entitlementCheck(db, entry) {
      sends them to the person's manager as a Leave request (the CEO registers directly). */
   if (isLeave(entry.type)) return ok;
 
-  var hrs = allowanceHrs(entry);
+  var hrs = workHrs(entry);
+  if (!hrs) return ok;
 
-  /* 2 — Red · Company is never gated. Blue · Management is gated exactly like
-     Yellow: it draws on the personal allowance and on the project or work-order
-     budget. Red still counts toward the daily soft and hard limits (checks 8 and 9). */
-  if (!hrs) {
-    var other = Number(entry.red) || 0;
-    if (!other) return ok;
-    var sd0 = db.entries.filter(function (e) {
-      return e.assignee === entry.assignee && e.date === entry.date && e.id !== entry.id && e.status === "registered";
-    }).reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
-    var t0 = sd0 + other;
-    if (t0 > hard) return no("Daily limit exceeded");
-    if (t0 > soft) return { status: "registered", reason: "", softFlag: true, escalate: null };
-    return ok;
-  }
+  /* 2 — hours for the company itself (the internal client) need no assignment and
+     draw on no allowance or budget; the daily limits (checks 8 and 9) still apply. */
+  if (allowanceHrs(entry)) {
+    /* 3 — free-text (unlisted) client, project or work order */
+    if ((!entry.clientId && entry.client) || (!entry.projectId && entry.project) || (!entry.workOrderId && entry.workOrder)) return no("Unlisted item");
+    if (!entry.projectId) return no("Unlisted item");
 
-  /* 3 — free-text (unlisted) client, project or work order */
-  if ((!entry.clientId && entry.client) || (!entry.projectId && entry.project) || (!entry.workOrderId && entry.workOrder)) return no("Unlisted item");
-  if (!entry.projectId) return no("Unlisted item");
+    if (!isInternalClient(db, entry.clientId)) {
+      /* 4 — assigned to that project or work order? */
+      var asg = findAssignment(db, entry.assignee, entry.projectId, entry.workOrderId, entry.date);
+      if (!asg) return no("Not assigned");
 
-  /* 4 — assigned to that project or work order? */
-  var asg = findAssignment(db, entry.assignee, entry.projectId, entry.workOrderId, entry.date);
-  if (!asg) return no("Not assigned");
+      /* 5 — (the Taskana task an entry names is information only and never gates it) */
 
-  /* 5 — (the Taskana task an entry names is information only and never gates it) */
+      /* 6 — allowance on this assignment */
+      var allow = asg.allowanceHours;
+      if (allow !== null && allow !== undefined && allow !== "") {
+        if (consumedOn(db, entry.assignee, asg, entry.id) + hrs > Number(allow)) return no("Allowance exceeded");
+      }
 
-  /* 6 — allowance on this assignment */
-  var allow = asg.allowanceHours;
-  if (allow !== null && allow !== undefined && allow !== "") {
-    if (consumedOn(db, entry.assignee, asg, entry.id) + hrs > Number(allow)) return no("Allowance exceeded");
-  }
-
-  /* 7 — the work order's budgeted hours (no work order yet: no budget to check); escalates to the project owner */
-  var bud = budgetFor(db, entry.projectId, entry.workOrderId);
-  if (bud && bud.hours) {
-    if (budgetConsumed(db, bud, entry.id) + hrs > Number(bud.hours)) return no("Budget exceeded", "owner");
+      /* 7 — the work order's budgeted hours (no work order yet: no budget to check); escalates to the project owner */
+      var bud = budgetFor(db, entry.projectId, entry.workOrderId);
+      if (bud && bud.hours) {
+        if (budgetConsumed(db, bud, entry.id) + hrs > Number(bud.hours)) return no("Budget exceeded", "owner");
+      }
+    }
   }
 
   /* 8 / 9 — daily soft and hard limits */
   var sameDay = db.entries.filter(function (e) {
     return e.assignee === entry.assignee && e.date === entry.date && e.id !== entry.id && e.status === "registered";
-  }).reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
-  var total = sameDay + hrs + (Number(entry.red) || 0);
+  }).reduce(function (a, e) { return a + workHrs(e); }, 0);
+  var total = sameDay + hrs;
   if (total > hard) return no("Daily limit exceeded");
   if (total > soft) return { status: "registered", reason: "", softFlag: true, escalate: null };
 
@@ -17818,7 +17817,7 @@ function findAssignment(db, userId, projectId, workOrderId, onDate) {
   if (exact) return exact;
   return db.assignments.filter(function (a) { return a.userId === userId && a.projectId === projectId && !a.workOrderId && live(a); })[0] || null;
 }
-/* §8.2 — Consumed counts registered Yellow and Blue hours. Pending is never consumed. */
+/* §8.2 — Consumed counts registered hours. Pending is never consumed. */
 function consumedOn(db, userId, asg, excludeId) {
   return db.entries.filter(function (e) {
     if (e.status !== "registered" || e.assignee !== userId || e.id === excludeId) return false;
@@ -17945,7 +17944,7 @@ function canEditEntry(db, user, e) {
 }
 /* the people someone manages: everyone who reports to them, directly or further down,
    and the members of the teams they lead (and their reports in turn) */
-function entryHours(e) { return (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0) + (Number(e.days) || 0) * 8.4; }
+function entryHours(e) { return workHrs(e) + (Number(e.days) || 0) * 8.4; }
 function managedUserIds(db, user) {
   var out = {}, queue = [user.id];
   while (queue.length) {
@@ -18434,7 +18433,6 @@ var CSS = [
 ".eform.stack .band .fld{flex:1 1 0}",
 ".eform.stack .band .fld.hours{flex:0 0 76px}",
 ".eform.stack .timefld select{flex:1 1 0;min-width:0}",
-".eform.stack .fld.htype{flex:1 1 0!important}",
 ".eform.stack .seg{display:flex;width:100%}",
 ".seg.wf button{color:var(--ink)}",
 ".seg.wf button.on{background:var(--deep);color:var(--deepfg)}",
@@ -18490,15 +18488,12 @@ var CSS = [
 /* ---- checkboxes and radios ---- */
 "input[type=checkbox],input[type=radio]{width:15px;height:15px;margin:0;flex:0 0 auto;accent-color:var(--deep);cursor:pointer}",
 
-/* ---- segmented control (hour type) ---- */
+/* ---- segmented control ---- */
 ".seg{display:inline-flex;height:38px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}",
 ".seg button{border:0;background:transparent;padding:0 11px;font:700 12.5px var(--font);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--muted)}",
 ".seg button+button{border-left:1px solid var(--line)}",
 ".seg button:hover{background:var(--wash);color:var(--ink)}",
 ".seg button.on{color:#fff}",
-".seg button.on.r{background:var(--red)}",
-".seg button.on.y{background:var(--yellow);color:#3A3000}",
-".seg button.on.b{background:var(--blue);color:#fff}",
 ".seg button.on.g{background:var(--sel);color:var(--selfg)}",
 
 /* ---- click-to-select chips (assignees, dependencies, filters) ---- */
@@ -19270,9 +19265,7 @@ function Mark(p) {
 /* small helpers used by modules */
 function hoursChips(e) {
   return h("span", { className: "row", style: { gap: 4 } },
-    Number(e.red) ? h(Chip, { k: "red", title: "Red · company hours" }, num(e.red) + " R") : null,
-    Number(e.yellow) ? h(Chip, { k: "yel", title: "Yellow · client hours" }, num(e.yellow) + " Y") : null,
-    Number(e.blue) ? h(Chip, { k: "blue", title: "Blue · management hours" }, num(e.blue) + " B") : null,
+    workHrs(e) ? h(Chip, { k: "gr" }, num(workHrs(e)), " h") : null,
     Number(e.day) ? h(Chip, { k: e.type === "Sick" ? "mut" : "gr", style: { background: e.type === "Sick" ? "rgba(156,140,232,.15)" : "rgba(63,169,126,.14)", color: e.type === "Sick" ? "#5A48B8" : "#1F7A57", borderColor: e.type === "Sick" ? "rgba(156,140,232,.4)" : "rgba(63,169,126,.4)" } }, num(e.day), " d") : null);
 }
 function statusBadge(e) {
@@ -20033,10 +20026,10 @@ function PendingActivation(p) {
 function blankEntry(userId) {
   return {
     id: null, date: todayStr(), type: "Work", start: "09:00", end: "18:00", workFrom: [],
-    red: 0, yellow: 0, blue: 0, day: 0, assignee: userId,
+    hours: 0, day: 0, assignee: userId,
     clientId: "", projectId: "", workOrderId: "", taskId: "",
     client: "", project: "", workOrder: "", task: "",
-    hourType: "yellow", projectStatus: "", description: "", notes: "",
+    projectStatus: "", description: "", notes: "",
     status: "registered", statusReason: "", submittedAt: null,
     approvedBy: null, approvedAt: null, decisionNote: "", softFlag: false,
     freeClient: false, freeProject: false, freeWO: false,
@@ -20045,7 +20038,6 @@ function blankEntry(userId) {
 }
 function toForm(e) {
   var f = Object.assign(blankEntry(e.assignee), e);
-  f.hourType = Number(e.red) > 0 ? "red" : Number(e.blue) > 0 ? "blue" : "yellow";
   f.freeClient = !!(!e.clientId && e.client);
   f.freeProject = !!(!e.projectId && e.project);
   f.freeWO = !!(!e.workOrderId && e.workOrder);
@@ -20064,6 +20056,10 @@ function assignedProjectIds(db, userId, viewerCanSeeAll) {
 function optionsFor(db, form, viewer) {
   var wide = ["OPS", "CEO"].indexOf(viewer.role) >= 0;
   var pids = assignedProjectIds(db, form.assignee, wide);
+  /* the company's own projects are open to everyone on staff, with no assignment */
+  if ((byId(db.users, form.assignee) || viewer).role !== "EXT") {
+    db.projects.forEach(function (p) { if (isInternalClient(db, p.clientId) && pids.indexOf(p.id) < 0) pids.push(p.id); });
+  }
   var cids = db.projects.filter(function (p) { return pids.indexOf(p.id) >= 0; }).map(function (p) { return p.clientId; });
   cids = cids.filter(function (v, i, a) { return a.indexOf(v) === i; });
   var clients = db.clients.filter(function (c) { return cids.indexOf(c.id) >= 0; });
@@ -20106,8 +20102,8 @@ function validateEntry(db, f, viewer) {
   }
   if (!String(f.description || "").trim()) e.description = "Add a short description of the work.";
   if (f.type === "Work" && !workFromOf(f).length) e.workFrom = "Choose where you worked: Home, Office or Client.";
-  if (f.type === "Work" && (f.hourType === "yellow" || f.hourType === "blue")) {
-    if (!f.clientId && !(f.freeClient && f.client)) e.client = "Select a client, or switch this entry to Red · Company.";
+  if (f.type === "Work") {
+    if (!f.clientId && !(f.freeClient && f.client)) e.client = "Select a client.";
     if (!f.projectId && !(f.freeProject && f.project)) e.project = "Select a project.";
     /* the work order is optional: a Project Manager links the hours to one later */
   }
@@ -20155,9 +20151,7 @@ function formToEntry(db, f) {
   var e = {
     id: f.id || uid("e"), date: f.date, type: f.type,
     start: f.type === "Work" ? f.start : "", end: f.type === "Work" ? f.end : "",
-    red: f.type === "Work" && f.hourType === "red" ? hrs : 0,
-    yellow: f.type === "Work" && f.hourType === "yellow" ? hrs : 0,
-    blue: f.type === "Work" && f.hourType === "blue" ? hrs : 0,
+    hours: hrs,
     day: f.type === "Work" ? 0 : 1,
     assignee: f.assignee,
     clientId: f.type === "Work" && !f.freeClient ? (f.clientId || null) : null,
@@ -20194,8 +20188,6 @@ function EntryForm(p) {
       var pr = byId(db.projects, v); if (pr) n.clientId = pr.clientId;
     }
     if (k === "workOrderId") n.taskId = "";
-    if (k === "type" && v !== "Work") { n.hourType = "yellow"; }
-    if (n.hourType === "blue" && !can(viewer, "reportBlueTime")) n.hourType = "yellow";
     if ((k === "date" || k === "type") && (!n.dateTo || n.dateTo < n.date)) n.dateTo = n.date;
     if (k === "date" || k === "dateTo") { var ce = Object.assign({}, errs); delete ce.date; delete ce.dateTo; errs = ce; }
     set(n);
@@ -20217,7 +20209,7 @@ function EntryForm(p) {
 
   /* §8.4 warning banner for the selected assignment */
   var warn = null;
-  if (!isDayType && (f.hourType === "yellow" || f.hourType === "blue") && f.projectId) {
+  if (!isDayType && f.projectId && !isInternalClient(db, f.clientId)) {
     var asg = findAssignment(db, f.assignee, f.projectId, f.workOrderId || null);
     if (asg && asg.allowanceHours !== null && asg.allowanceHours !== "" && asg.allowanceHours !== undefined) {
       var used = consumedOn(db, f.assignee, asg, f.id), allow = Number(asg.allowanceHours);
@@ -20234,7 +20226,7 @@ function EntryForm(p) {
     setErrs(e);
     if (Object.keys(e).length) { toast("Fix the highlighted fields.", "error"); return; }
     p.onSave(v);
-    if (!p.value || !p.value.id) set(Object.assign(blankEntry(viewer.id), { date: f.date, assignee: f.assignee, hourType: f.hourType, clientId: f.clientId, projectId: f.projectId, workOrderId: f.workOrderId }));
+    if (!p.value || !p.value.id) set(Object.assign(blankEntry(viewer.id), { date: f.date, assignee: f.assignee, clientId: f.clientId, projectId: f.projectId, workOrderId: f.workOrderId }));
     setErrs({});
   }
 
@@ -20261,32 +20253,14 @@ function EntryForm(p) {
     start: tm("start", "Start", "09:00", "Start"),
     end: tm("end", "End", "18:00", "End"),
     hours: h(Field, { key: "hr", label: "Hours", cls: "hours" }, h("input", { className: "ro", readOnly: true, tabIndex: -1, value: num(hrs) })),
-    hourType: h("div", { key: "ht", className: "fld htype", style: { flex: "0 0 auto" } },
-      h("label", null, "Hour type"),
-      h("div", { className: "seg", role: "radiogroup", "aria-label": "Hour type" },
-        h("button", {
-          type: "button", role: "radio", "aria-checked": f.hourType === "red" ? "true" : "false",
-          className: f.hourType === "red" ? "on r" : "", title: "Red · Company — internal time, never billed to a client",
-          onClick: function () { up("hourType", "red"); }
-        }, h("span", { className: "dot", style: { background: f.hourType === "red" ? "#fff" : C.red } }), "Red"),
-        h("button", {
-          type: "button", role: "radio", "aria-checked": f.hourType === "yellow" ? "true" : "false",
-          className: f.hourType === "yellow" ? "on y" : "", title: "Yellow · Client — billable, drawn from the project budget",
-          onClick: function () { up("hourType", "yellow"); }
-        }, h("span", { className: "dot", style: { background: f.hourType === "yellow" ? "#3A3000" : C.yellow } }), "Yellow"),
-        can(viewer, "reportBlueTime") ? h("button", {
-          type: "button", role: "radio", "aria-checked": f.hourType === "blue" ? "true" : "false",
-          className: f.hourType === "blue" ? "on b" : "", title: "Blue · Management — time spent managing a client's projects and tasks. Like Yellow, drawn from your allowance and the project budget.",
-          onClick: function () { up("hourType", "blue"); }
-        }, h("span", { className: "dot", style: { background: f.hourType === "blue" ? "#fff" : C.blue } }), "Blue") : null)),
     client: h(ListOrFree, {
-      key: "cl", label: "Client", req: f.hourType !== "red", cls: "grow", err: errs.client,
+      key: "cl", label: "Client", req: true, cls: "grow", err: errs.client,
       free: f.freeClient, value: f.clientId, freeValue: f.client, options: opts.clients,
       onFreeToggle: function (v) { set(Object.assign({}, f, { freeClient: v, clientId: "", client: "" })); },
       onChange: function (v) { up("clientId", v); }, onFreeChange: function (v) { up("client", v); }
     }),
     project: h(ListOrFree, {
-      key: "pr", label: "Project", req: f.hourType !== "red", cls: "grow", err: errs.project,
+      key: "pr", label: "Project", req: true, cls: "grow", err: errs.project,
       free: f.freeProject, value: f.projectId, freeValue: f.project, options: opts.projects,
       onFreeToggle: function (v) { set(Object.assign({}, f, { freeProject: v, projectId: "", project: "" })); },
       onChange: function (v) { up("projectId", v); }, onFreeChange: function (v) { up("project", v); }
@@ -20317,7 +20291,6 @@ function EntryForm(p) {
       el.dateTo ? line(el.dateTo) : null,
       line(el.type, isDayType ? el.days : el.hours),
       isDayType ? null : line(el.start, el.end),
-      isDayType ? null : line(el.hourType),
       isDayType ? null : line(el.workFrom),
       el.leave,
       isDayType ? null : [line(el.client), line(el.project), line(el.workOrder), line(el.task)].map(function (x, i) { return React.cloneElement(x, { key: "l" + i }); }),
@@ -20334,7 +20307,7 @@ function EntryForm(p) {
     warnEl,
     h("div", { className: "band" },
       el.assignee, el.date, el.today, el.dateTo, el.type,
-      isDayType ? el.days : [el.start, el.end, el.hours, el.hourType, el.workFrom]
+      isDayType ? el.days : [el.start, el.end, el.hours, el.workFrom]
     ),
     el.leave,
     isDayType ? null : h("div", { className: "band" }, el.client, el.project, el.workOrder, el.task),
@@ -20638,12 +20611,12 @@ function TimeLogTab(p) {
   /* Pending rows are excluded from every total shown on screen — §7.2 */
   var counted = rows.filter(function (e) { return e.status === "registered" || e.status === "locked"; });
   var tot = counted.reduce(function (a, e) {
-    a.red += Number(e.red) || 0; a.yellow += Number(e.yellow) || 0; a.blue += Number(e.blue) || 0;
+    a.hours += workHrs(e);
     if (e.type === "Sick") a.sick += Number(e.day) || 0;
     if (e.type === "Vacation") a.vac += Number(e.day) || 0;
     return a;
-  }, { red: 0, yellow: 0, blue: 0, sick: 0, vac: 0 });
-  var pendHrs = rows.filter(function (e) { return e.status === "pending"; }).reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
+  }, { hours: 0, sick: 0, vac: 0 });
+  var pendHrs = rows.filter(function (e) { return e.status === "pending"; }).reduce(function (a, e) { return a + workHrs(e); }, 0);
 
   var teamOpts = db.users.filter(function (u) { return visibleUserIds(db, user, "viewOthersTime").indexOf(u.id) >= 0 || u.id === user.id; })
     .map(function (u) { return { value: u.id, label: u.fullName + (u.isActive ? "" : " (inactive)") }; });
@@ -20672,8 +20645,7 @@ function TimeLogTab(p) {
     var mapRow = function (e) {
       return {
         date: e.date, employee: userName(db, e.assignee), type: e.type,
-        start: e.start, end: e.end, red: Number(e.red) || 0, yellow: Number(e.yellow) || 0,
-        blue: Number(e.blue) || 0, day: Number(e.day) || 0,
+        start: e.start, end: e.end, hours: workHrs(e), day: Number(e.day) || 0,
         client: e.clientId ? nameOf(db.clients, e.clientId) : (e.client || ""),
         project: e.projectId ? nameOf(db.projects, e.projectId) : (e.project || ""),
         workOrder: e.workOrderId ? nameOf(db.workOrders, e.workOrderId, "code") : (e.workOrder || ""),
@@ -20685,9 +20657,7 @@ function TimeLogTab(p) {
     var columns = [
       { key: "date", label: "Date", type: "date" }, { key: "employee", label: "Employee" },
       { key: "type", label: "Type", width: 11 }, { key: "start", label: "Start", width: 9 }, { key: "end", label: "End", width: 9 },
-      { key: "red", label: "Red h", type: "number", accent: "red", total: true, width: 10 },
-      { key: "yellow", label: "Yellow h", type: "number", accent: "yellow", total: true, width: 11 },
-      { key: "blue", label: "Blue h", type: "number", total: true, width: 10 },
+      { key: "hours", label: "Hours", type: "number", total: true, width: 10 },
       { key: "day", label: "Days", type: "number", total: true, width: 8 },
       { key: "client", label: "Client" }, { key: "project", label: "Project" },
       { key: "workOrder", label: "Work order", width: 18 }, { key: "task", label: "Taskana task" }, { key: "workFrom", label: "Worked from", width: 16 },
@@ -20722,10 +20692,7 @@ function TimeLogTab(p) {
       h("div", { className: "row", style: { gap: 9 } },
         h(MonthNav, { value: month, baseYear: baseYear, today: todayIdx, onChange: setMonth }),
         h("div", { className: "grow" }),
-        h(Chip, { k: "red" }, "Red ", num(tot.red), " h"),
-        h(Chip, { k: "yel" }, "Yellow ", num(tot.yellow), " h"),
-        tot.blue ? h(Chip, { k: "blue" }, "Blue ", num(tot.blue), " h") : null,
-        h(Chip, { k: "gr" }, "Total ", num(tot.red + tot.yellow + tot.blue), " h"),
+        h(Chip, { k: "gr" }, "Total ", num(tot.hours), " h"),
         tot.sick ? h(Chip, { k: "mut" }, "Sick ", num(tot.sick), " d") : null,
         tot.vac ? h(Chip, { k: "mut" }, "Vacation ", num(tot.vac), " d") : null,
         pendHrs ? h(Chip, { k: "amber", title: "Excluded from the totals until approved" }, "In approval ", num(pendHrs), " h") : null,
@@ -20761,7 +20728,7 @@ function TimeLogTab(p) {
                 h("td", null, userName(db, e.assignee)),
                 h("td", null, e.type === "Work" ? h("span", { className: "cap" }, "Work", workFromOf(e).length ? h("div", { className: "wfcell" }, workFromText(e)) : null) : h(Chip, { k: "mut", style: { background: e.type === "Sick" ? "var(--sickbg)" : "var(--vacbg)", color: e.type === "Sick" ? "var(--sicktx)" : "var(--vactx)", borderColor: e.type === "Sick" ? "var(--sickline)" : "var(--vacline)" } }, e.type)),
                 h("td", { className: "tnum", style: { whiteSpace: "nowrap" }, "data-sort": e.start || "" }, e.start ? [e.start + "–", h("br", { key: "b" }), e.end] : "—"),
-                h("td", { className: "hrs", "data-sort": (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0) + (Number(e.day) || 0) }, hoursChips(e)),
+                h("td", { className: "hrs", "data-sort": workHrs(e) + (Number(e.day) || 0) }, hoursChips(e)),
                 h("td", null, e.clientId ? nameOf(db.clients, e.clientId) : e.client ? h("span", { title: "Typed by the employee — not in the master list" }, e.client, " ", h(Chip, { k: "amber" }, "new")) : "—"),
                 h("td", null, e.projectId ? nameOf(db.projects, e.projectId) : e.project ? h("span", null, e.project, " ", h(Chip, { k: "amber" }, "new")) : "—"),
                 h("td", null, h(CopyCell, { value: e.workOrderId ? nameOf(db.workOrders, e.workOrderId, "code") : (e.workOrder || "") })),
@@ -20863,8 +20830,8 @@ function PlannerTab(p) {
   var plans = db.planned.filter(function (x) { return x.userId === who && days.indexOf(x.date) >= 0; });
   var actuals = db.entries.filter(function (e) { return e.assignee === who && days.indexOf(e.date) >= 0 && e.status === "registered"; });
 
-  var plannedTotal = plans.reduce(function (a, x) { return a + (Number(x.red) || 0) + (Number(x.yellow) || 0) + (Number(x.blue) || 0); }, 0);
-  var actualTotal = actuals.reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
+  var plannedTotal = plans.reduce(function (a, x) { return a + workHrs(x); }, 0);
+  var actualTotal = actuals.reduce(function (a, e) { return a + workHrs(e); }, 0);
   var whoUser = byId(db.users, who) || user;
   var capacity = Number(whoUser.weeklyHours || 42) * (count / 7);
 
@@ -20902,8 +20869,8 @@ function PlannerTab(p) {
   function doExport() {
     var rows = plans.map(function (x) {
       var act = actuals.filter(function (e) { return e.date === x.date && e.projectId === x.projectId; })
-        .reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
-      var pl = (Number(x.red) || 0) + (Number(x.yellow) || 0) + (Number(x.blue) || 0);
+        .reduce(function (a, e) { return a + workHrs(e); }, 0);
+      var pl = workHrs(x);
       return {
         date: x.date, employee: userName(db, x.userId), start: x.start, end: x.end,
         planned: pl, actual: act, variance: Math.round((act - pl) * 100) / 100,
@@ -20962,8 +20929,8 @@ function PlannerTab(p) {
       h("div", { className: "week", style: vmode === "month" ? { gridTemplateRows: "repeat(4,minmax(150px,1fr))", height: "auto" } : { height: "100%" } },
         days.map(function (ds2) {
           var dayPlans = plans.filter(function (x) { return x.date === ds2; });
-          var dayActual = actuals.filter(function (e) { return e.date === ds2; }).reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
-          var dayPlanned = dayPlans.reduce(function (a, x) { return a + (Number(x.red) || 0) + (Number(x.yellow) || 0) + (Number(x.blue) || 0); }, 0);
+          var dayActual = actuals.filter(function (e) { return e.date === ds2; }).reduce(function (a, e) { return a + workHrs(e); }, 0);
+          var dayPlanned = dayPlans.reduce(function (a, x) { return a + workHrs(x); }, 0);
           return h("div", {
             key: ds2, className: "day" + (ds2 === todayStr() ? " today" : ""),
             onDragOver: function (e) { e.preventDefault(); },
@@ -20985,7 +20952,7 @@ function PlannerTab(p) {
                 return h("div", {
                   key: x.id, className: "pcard", draggable: true,
                   onDragStart: function () { setDrag(x.id); },
-                  onClick: function () { setModal(Object.assign({}, x, { hourType: Number(x.red) ? "red" : Number(x.blue) ? "blue" : "yellow" })); }
+                  onClick: function () { setModal(Object.assign({}, x)); }
                 },
                   h("div", { className: "mono", style: { fontWeight: 700 } }, x.start, "–", x.end),
                   h("div", null, x.projectId ? nameOf(db.projects, x.projectId) : "—"),
@@ -21008,9 +20975,7 @@ function savePlanned(mutate, user, f) {
   mutate(function (d) {
     var rec = {
       id: f.id || uid("pl"), userId: f.userId, date: f.date, start: f.start, end: f.end,
-      red: f.hourType === "red" ? hrs : 0,
-      yellow: f.hourType === "yellow" ? hrs : 0,
-      blue: f.hourType === "blue" ? hrs : 0,
+      hours: hrs,
       clientId: f.clientId || null, projectId: f.projectId || null, workOrderId: f.workOrderId || null,
       taskId: f.taskId || null, task: f.taskId ? (taskanaTaskLabel(f.taskId) || f.task || "") : "", description: f.description,
       workFrom: workFromOf(f)
@@ -21024,7 +20989,7 @@ function savePlanned(mutate, user, f) {
 
 function PlanEditor(p) {
   var db = p.db;
-  var s = useState(Object.assign({ hourType: "yellow" }, p.value)), f = s[0], set = s[1];
+  var s = useState(Object.assign({}, p.value)), f = s[0], set = s[1];
   var up = function (k, v) {
     var n = Object.assign({}, f); n[k] = v;
     if (k === "clientId") { n.projectId = ""; n.workOrderId = ""; n.taskId = ""; }
@@ -21049,7 +21014,6 @@ function PlanEditor(p) {
       h("div", { className: "row" },
         h("span", { className: "cap" }, "Derived hours"), h("b", { className: "mono" }, num(derivedHours(f.start, f.end)))),
       h(WorkFromPicker, { optional: true, idPrefix: "pwf-", value: f.workFrom, style: { width: "100%" }, onChange: function (v) { up("workFrom", v); } }),
-      h(Sel, { label: "Hour type", value: f.hourType, options: [{ value: "yellow", label: "Yellow · Client" }, { value: "red", label: "Red · Company" }].concat(can(p.user, "reportBlueTime") ? [{ value: "blue", label: "Blue · Management" }] : []), onChange: function (e) { up("hourType", e.target.value); } }),
       h(Sel, { label: "Client", value: f.clientId || "", placeholder: "—", options: db.clients.map(function (c) { return { value: c.id, label: c.name }; }), onChange: function (e) { up("clientId", e.target.value); } }),
       h(Sel, { label: "Project", value: f.projectId || "", placeholder: "—", options: projects.map(function (x) { return { value: x.id, label: x.name }; }), onChange: function (e) { up("projectId", e.target.value); } }),
       h("div", { className: "grid2" },
@@ -21219,7 +21183,7 @@ function ApprovalsTab(p) {
           h("b", null, userName(db, a.requesterId)),
           h("div", { className: "cap" }, new Date(a.createdAt).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }), " \u2192 ", userName(db, a.assignedTo))),
         e ? h("div", { className: "col", style: { alignItems: "flex-end", gap: 1 } },
-          h("b", { className: "mono", style: { fontSize: 17 } }, num((Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0)), " h"),
+          h("b", { className: "mono", style: { fontSize: 17 } }, num(workHrs(e)), " h"),
           h("span", { className: "cap mono" }, il(e.date)),
           e.start ? h("span", { className: "cap mono" }, e.start + "–" + e.end) : null) : null,
         lv ? h("div", { className: "col", style: { alignItems: "flex-end", gap: 1 } },
@@ -22610,10 +22574,7 @@ function rangeBounds(key) {
    ===================================================================== */
 var DASH_METRICS = [
   { k: "hours", label: "Total hours", unit: "h", add: true },
-  { k: "red", label: "Red hours · company", unit: "h", add: true, col: "red" },
-  { k: "yellow", label: "Yellow hours · client", unit: "h", add: true, col: "yellow" },
-  { k: "blue", label: "Blue hours · management", unit: "h", add: true, col: "blue" },
-  { k: "util", label: "Utilisation (Yellow of total)", unit: "%" },
+  { k: "util", label: "Utilisation (client hours of total)", unit: "%" },
   { k: "entries", label: "Entries reported", unit: "", add: true },
   { k: "people", label: "People reporting", unit: "" },
   { k: "planned", label: "Planned hours", unit: "h", add: true },
@@ -22627,7 +22588,7 @@ var DASH_GROUPS = [
   { k: "", label: "No grouping — one number" }, { k: "day", label: "Day" }, { k: "week", label: "Week" }, { k: "month", label: "Month" },
   { k: "weekday", label: "Day of the week" }, { k: "employee", label: "Employee" }, { k: "team", label: "Team" },
   { k: "client", label: "Client" }, { k: "project", label: "Project" }, { k: "workOrder", label: "Work order" },
-  { k: "hourType", label: "Hour type (Red / Yellow / Blue)" }, { k: "entryType", label: "Entry type (Work / Sick / Vacation)" }
+  { k: "entryType", label: "Entry type (Work / Sick / Vacation)" }
 ];
 var DASH_VIZ = [
   { k: "kpi", label: "Number" }, { k: "bars", label: "Horizontal bars" }, { k: "columns", label: "Columns" },
@@ -22649,13 +22610,12 @@ var DASH_CATALOG = [
   { title: "Hours by employee", type: "metric", metric: "hours", group: "employee", viz: "table", size: 6 },
   { title: "Utilisation by employee", type: "metric", metric: "util", group: "employee", viz: "bars", size: 6 },
   { title: "Utilisation by team", type: "metric", metric: "util", group: "team", viz: "columns", size: 6 },
-  { title: "Hour type split", type: "metric", metric: "hours", group: "hourType", viz: "donut", size: 4 },
   { title: "Actual minus planned by employee", type: "metric", metric: "variance", group: "employee", viz: "bars", size: 6 },
   { title: "Expenses by employee", type: "metric", metric: "expenses", group: "employee", viz: "bars", size: 6 },
   { title: "Expenses by client", type: "metric", metric: "expenses", group: "client", viz: "donut", size: 4 },
   { title: "Sick and vacation by employee", type: "metric", metric: "vacation", group: "employee", viz: "table", size: 6 },
   { title: "Hours in approval by employee", type: "metric", metric: "pending", group: "employee", viz: "bars", size: 6 },
-  { title: "Hour split · plan against actual", type: "split", size: 6 },
+  { title: "Planned against actual", type: "split", size: 6 },
   { title: "Budgets at risk", type: "budgets", size: 6, top: 8, mgr: true }
 ];
 
@@ -22666,17 +22626,29 @@ function dashDefault(user) {
   if (dashIsMgr(user)) list.push(w({ title: "Manager cockpit", type: "cockpit", size: 12 }));
   list.push(
     w({ title: "Total hours", type: "metric", metric: "hours", viz: "kpi", group: "", size: 3 }),
-    w({ title: "Yellow · client", type: "metric", metric: "yellow", viz: "kpi", group: "", size: 3 }),
-    w({ title: "Red · company", type: "metric", metric: "red", viz: "kpi", group: "", size: 3 }),
+    w({ title: "Planned hours", type: "metric", metric: "planned", viz: "kpi", group: "", size: 3 }),
+    w({ title: "Hours in approval", type: "metric", metric: "pending", viz: "kpi", group: "", size: 3 }),
     w({ title: "Utilisation", type: "metric", metric: "util", viz: "kpi", group: "", size: 3 }),
     w({ title: "Hours over time", type: "metric", metric: "hours", group: "day", viz: "area", size: 12 }),
     w({ title: "Hours by client", type: "metric", metric: "hours", group: "client", viz: "bars", size: 6 }),
-    w({ title: "Hour split · plan against actual", type: "split", size: 6 }),
+    w({ title: "Planned against actual", type: "split", size: 6 }),
     w({ title: "Sick days", type: "metric", metric: "sick", viz: "kpi", group: "", size: 3 }),
     w({ title: "Vacation days", type: "metric", metric: "vacation", viz: "kpi", group: "", size: 3 }),
     w({ title: "Expenses (₪)", type: "metric", metric: "expenses", viz: "kpi", group: "", size: 3 }),
     w({ title: "Entries reported", type: "metric", metric: "entries", viz: "kpi", group: "", size: 3 }));
   return [{ id: uid("db"), name: "Overview", widgets: list }];
+}
+
+/* a dashboard saved while hours had types: its red / yellow / blue widgets show today's figures instead */
+function dashUpgrade(b) {
+  var gone = { yellow: ["planned", "Planned hours"], red: ["pending", "Hours in approval"], blue: ["entries", "Entries reported"] };
+  return Object.assign({}, b, { widgets: (b.widgets || []).map(function (w) {
+    if (w.type === "split" && w.title === "Hour split · plan against actual") return Object.assign({}, w, { title: "Planned against actual" });
+    if (w.type !== "metric") return w;
+    if (gone[w.metric]) w = Object.assign({}, w, { metric: gone[w.metric][0], title: gone[w.metric][1] });
+    if (w.group === "hourType") w = Object.assign({}, w, { group: "client", title: "Hours by client" });
+    return w;
+  }) });
 }
 
 /* the group a record falls in: [key, label, order] */
@@ -22694,15 +22666,13 @@ function dashKey(db, g, r) {
   if (g === "entryType") return [r.type || "Work", r.type || "Work"];
   return ["all", "All"];
 }
-function dashAcc() { return { red: 0, yellow: 0, blue: 0, sick: 0, vac: 0, entries: 0, people: {}, planned: 0, exp: 0, pend: 0 }; }
+function dashAcc() { return { hours: 0, client: 0, sick: 0, vac: 0, entries: 0, people: {}, planned: 0, exp: 0, pend: 0 }; }
 function dashValue(m, a) {
-  var hrs = a.red + a.yellow + a.blue;
-  return m === "hours" ? hrs : m === "red" ? a.red : m === "yellow" ? a.yellow : m === "blue" ? a.blue
-    : m === "util" ? (hrs ? a.yellow / hrs * 100 : 0) : m === "entries" ? a.entries : m === "people" ? Object.keys(a.people).length
-    : m === "planned" ? a.planned : m === "variance" ? hrs - a.planned : m === "pending" ? a.pend
+  return m === "hours" ? a.hours : m === "util" ? (a.hours ? a.client / a.hours * 100 : 0) : m === "entries" ? a.entries : m === "people" ? Object.keys(a.people).length
+    : m === "planned" ? a.planned : m === "variance" ? a.hours - a.planned : m === "pending" ? a.pend
     : m === "sick" ? a.sick : m === "vacation" ? a.vac : m === "expenses" ? a.exp : 0;
 }
-/* the widget's numbers: one value, or one row per group (with the Red / Yellow / Blue parts) */
+/* the widget's numbers: one value, or one row per group */
 function dashCompute(db, src, w) {
   var keep = function (r) {
     var who = r.assignee || r.userId;
@@ -22718,33 +22688,24 @@ function dashCompute(db, src, w) {
     return groups[k[0]].acc;
   };
   src.entries.filter(keep).forEach(function (e) {
-    if (g === "hourType") {
-      [["red", "Red"], ["yellow", "Yellow"], ["blue", "Blue"]].forEach(function (c) {
-        var v = Number(e[c[0]]) || 0; if (!v) return;
-        if (!groups[c[0]]) groups[c[0]] = { key: c[0], label: c[1], ord: c[0] === "red" ? 0 : c[0] === "yellow" ? 1 : 2, acc: dashAcc() };
-        var aa = groups[c[0]].acc; aa[c[0]] += v; aa.entries++; aa.people[e.assignee] = 1;
-      });
-      return;
-    }
     var a = at(e);
-    a.red += Number(e.red) || 0; a.yellow += Number(e.yellow) || 0; a.blue += Number(e.blue) || 0;
+    a.hours += workHrs(e); a.client += clientHrs(db, e);
     if (e.type === "Sick") a.sick += Number(e.day) || 0;
     if (e.type === "Vacation") a.vac += Number(e.day) || 0;
     a.entries++; a.people[e.assignee] = 1;
   });
-  if (g !== "hourType" && g !== "entryType") {
-    if (w.metric === "planned" || w.metric === "variance") src.planned.filter(keep).forEach(function (x) { at(x).planned += (Number(x.red) || 0) + (Number(x.yellow) || 0) + (Number(x.blue) || 0); });
-    if (w.metric === "pending") src.pending.filter(keep).forEach(function (e) { at(e).pend += (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); });
+  if (g !== "entryType") {
+    if (w.metric === "planned" || w.metric === "variance") src.planned.filter(keep).forEach(function (x) { at(x).planned += workHrs(x); });
+    if (w.metric === "pending") src.pending.filter(keep).forEach(function (e) { at(e).pend += workHrs(e); });
     if (w.metric === "expenses") src.expenses.filter(keep).forEach(function (x) { if (x.vkind === "money" && (x.currency || "₪") === "₪") at(x).exp += Number(x.amount) || 0; });
   }
   var rows = Object.keys(groups).map(function (k) {
-    var o = groups[k]; return { key: o.key, label: o.label, ord: o.ord, v: dashValue(w.metric, o.acc), red: o.acc.red, yellow: o.acc.yellow, blue: o.acc.blue };
+    var o = groups[k]; return { key: o.key, label: o.label, ord: o.ord, v: dashValue(w.metric, o.acc) };
   });
   if (!g) {
-    var a0 = rows[0] || { v: 0, red: 0, yellow: 0, blue: 0 };
-    return { total: a0.v, rows: rows };
+    return { total: rows.length ? rows[0].v : 0, rows: rows };
   }
-  if (DASH_TIME[g] || g === "hourType") rows.sort(function (a, b) { return a.ord < b.ord ? -1 : a.ord > b.ord ? 1 : 0; });
+  if (DASH_TIME[g]) rows.sort(function (a, b) { return a.ord < b.ord ? -1 : a.ord > b.ord ? 1 : 0; });
   else {
     rows = rows.filter(function (r) { return r.v; });
     rows.sort(function (a, b) { return b.v - a.v; });
@@ -22778,9 +22739,8 @@ function DashColumns(p) {
   var bw0 = useBoxWidth(), boxRef = bw0[0];
   var rows = p.rows, n = rows.length, Wd = bw0[1], Hd = 200, padL = 34, padB = 26;
   if (!n) return h("div", { ref: boxRef, className: "empty" }, "No data.");
-  var stack = p.stack;
-  var max = rows.reduce(function (a, r) { return Math.max(a, stack ? r.red + r.yellow + r.blue : r.v); }, 0) || 1;
-  var min = stack ? 0 : rows.reduce(function (a, r) { return Math.min(a, r.v); }, 0);
+  var max = rows.reduce(function (a, r) { return Math.max(a, r.v); }, 0) || 1;
+  var min = rows.reduce(function (a, r) { return Math.min(a, r.v); }, 0);
   var span = max - min || 1, bw = (Wd - padL - 6) / n, y0 = 8 + (Hd - padB - 8) * (max / span);
   var Y = function (v) { return 8 + (Hd - padB - 8) * ((max - v) / span); };
   var every = Math.ceil(n / Math.max(2, Math.floor(Wd / 70)));
@@ -22788,11 +22748,9 @@ function DashColumns(p) {
     [0, .5, 1].map(function (f, i) { var v = min + span * f; return h("g", { key: "g" + i }, h("line", { x1: padL, x2: Wd, y1: Y(v), y2: Y(v), stroke: "var(--line)" }), h("text", { x: padL - 4, y: Y(v) + 3, textAnchor: "end", className: "dax" }, num(v, 0))); }),
     rows.map(function (r, i) {
       var x = padL + 3 + i * bw, w = Math.max(2, bw * .72);
-      var parts = stack ? [["red", "var(--red)"], ["yellow", "var(--yellow)"], ["blue", "var(--blue)"]] : null, acc = 0;
       return h("g", { key: r.key },
         h("title", null, r.label + ": " + p.fmt(r.v)),
-        stack ? parts.map(function (c) { var v = r[c[0]]; if (!v) return null; var top = Y(acc + v), el = h("rect", { key: c[0], x: x, y: top, width: w, height: Math.max(0, Y(acc) - top), fill: c[1], rx: 2 }); acc += v; return el; })
-          : h("rect", { x: x, y: Math.min(Y(r.v), y0), width: w, height: Math.abs(Y(r.v) - y0), fill: r.v < 0 ? "var(--err)" : DASH_PAL[p.color || 0], rx: 2 }),
+        h("rect", { x: x, y: Math.min(Y(r.v), y0), width: w, height: Math.abs(Y(r.v) - y0), fill: r.v < 0 ? "var(--err)" : DASH_PAL[p.color || 0], rx: 2 }),
         i % every === 0 ? h("text", { x: x + w / 2, y: Hd - 9, textAnchor: "middle", className: "dax" }, String(r.label).slice(0, 12)) : null);
     })));
 }
@@ -22820,7 +22778,7 @@ function DashDonut(p) {
   var rows = p.rows.filter(function (r) { return r.v > 0; }), total = rows.reduce(function (a, r) { return a + r.v; }, 0);
   if (!total) return h("div", { className: "empty" }, "No data.");
   var a0 = -Math.PI / 2, R = 60, r0 = 36;
-  var col = function (r, i) { return r.key === "red" ? "var(--red)" : r.key === "yellow" ? "var(--yellow)" : r.key === "blue" ? "var(--blue)" : DASH_PAL[i % DASH_PAL.length]; };
+  var col = function (r, i) { return DASH_PAL[i % DASH_PAL.length]; };
   return h("div", { className: "row", style: { gap: 14, flexWrap: "nowrap", alignItems: "center" } },
     h("svg", { viewBox: "-64 -64 128 128", width: 150, height: 150, style: { flex: "none" }, role: "img", "aria-label": p.title },
       rows.map(function (r, i) {
@@ -22852,14 +22810,11 @@ function DashBars(p) {
 }
 function DashTable(p) {
   if (!p.rows.length) return h("div", { className: "empty" }, "No data.");
-  var hrsMetric = ["hours", "red", "yellow", "blue"].indexOf(p.metric) >= 0;
   return h("div", { style: { overflow: "auto", maxHeight: 320 } }, h("table", { className: "tbl mid", style: { width: "100%" } },
     h("thead", null, h("tr", null, h("th", null, p.groupLabel),
-      hrsMetric ? [h("th", { key: "r", className: "num" }, "Red"), h("th", { key: "y", className: "num" }, "Yellow"), h("th", { key: "b", className: "num" }, "Blue")] : null,
       h("th", { className: "num" }, p.metricLabel))),
     h("tbody", null, p.rows.map(function (r) {
       return h("tr", { key: r.key }, h("td", null, r.label),
-        hrsMetric ? [h("td", { key: "r", className: "num" }, num(r.red)), h("td", { key: "y", className: "num" }, num(r.yellow)), h("td", { key: "b", className: "num" }, num(r.blue))] : null,
         h("td", { className: "num", style: { fontWeight: 700 } }, p.fmt(r.v)));
     }))));
 }
@@ -22880,7 +22835,7 @@ function DashWidgetEditor(p) {
         h(Sel, { label: "Group by", value: f.group || "", options: DASH_GROUPS.map(function (g) { return { value: g.k, label: g.label }; }), onChange: function (e) { up("group", e.target.value); } })) : null,
       isMetric ? h("div", { className: "grid2" },
         h(Sel, { label: "Show as", value: f.viz, options: DASH_VIZ.filter(function (v) { return f.group ? v.k !== "kpi" : v.k === "kpi"; }).map(function (v) { return { value: v.k, label: v.label }; }), onChange: function (e) { up("viz", e.target.value); } }),
-        f.group && !DASH_TIME[f.group] && f.group !== "hourType" ? h(Sel, { label: "Show the top", value: String(f.top || ""), options: [{ value: "5", label: "5" }, { value: "10", label: "10" }, { value: "20", label: "20" }, { value: "", label: "All" }], onChange: function (e) { up("top", e.target.value ? Number(e.target.value) : 0); } }) : h("div")) : null,
+        f.group && !DASH_TIME[f.group] ? h(Sel, { label: "Show the top", value: String(f.top || ""), options: [{ value: "5", label: "5" }, { value: "10", label: "10" }, { value: "20", label: "20" }, { value: "", label: "All" }], onChange: function (e) { up("top", e.target.value ? Number(e.target.value) : 0); } }) : h("div")) : null,
       isMetric ? h("div", { className: "grid3" },
         h(Sel, { label: "Only for employee", value: f.employee || "", placeholder: "Everyone in view", options: p.people, onChange: function (e) { up("employee", e.target.value); } }),
         h(Sel, { label: "Only for client", value: f.clientId || "", placeholder: "All clients", options: db.clients.map(function (c) { return { value: c.id, label: c.name }; }), onChange: function (e) { var n = Object.assign({}, f, { clientId: e.target.value, projectId: "" }); set(n); } }),
@@ -22916,35 +22871,21 @@ function DashboardTab(p) {
   var expenses = db.expenses.filter(function (x) { return allowed.indexOf(x.userId) >= 0 && x.date >= bounds[0] && x.date <= bounds[1]; });
   var plannedIn = db.planned.filter(function (x) { return allowed.indexOf(x.userId) >= 0 && x.date >= bounds[0] && x.date <= bounds[1]; });
 
-  var red = entries.reduce(function (a, e) { return a + (Number(e.red) || 0); }, 0);
-  var yellow = entries.reduce(function (a, e) { return a + (Number(e.yellow) || 0); }, 0);
-  var blue = entries.reduce(function (a, e) { return a + (Number(e.blue) || 0); }, 0);
-  var total = red + yellow + blue;
-  var util = total ? (yellow / total) * 100 : 0;
+  var total = entries.reduce(function (a, e) { return a + workHrs(e); }, 0);
   var sick = entries.filter(function (e) { return e.type === "Sick"; }).reduce(function (a, e) { return a + (Number(e.day) || 0); }, 0);
   var vac = entries.filter(function (e) { return e.type === "Vacation"; }).reduce(function (a, e) { return a + (Number(e.day) || 0); }, 0);
   var expTotals = {};
   expenses.forEach(function (x) { if (x.vkind === "money") expTotals[x.currency] = (expTotals[x.currency] || 0) + (Number(x.amount) || 0); });
 
-  /* series */
-  var byDate = {};
-  entries.forEach(function (e) {
-    if (!byDate[e.date]) byDate[e.date] = { date: e.date, red: 0, yellow: 0, blue: 0 };
-    byDate[e.date].red += Number(e.red) || 0; byDate[e.date].yellow += Number(e.yellow) || 0; byDate[e.date].blue += Number(e.blue) || 0;
-  });
-  var series = Object.keys(byDate).sort().map(function (k) {
-    var r = byDate[k];
-    return { name: pad(s2d(k).getDate()) + "/" + pad(s2d(k).getMonth() + 1), red: Math.round(r.red * 10) / 10, yellow: Math.round(r.yellow * 10) / 10, blue: Math.round(r.blue * 10) / 10 };
-  });
   var byClient = {};
   entries.forEach(function (e) {
     var n = e.clientId ? nameOf(db.clients, e.clientId) : (e.client || "Unassigned");
-    byClient[n] = (byClient[n] || 0) + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0);
+    byClient[n] = (byClient[n] || 0) + workHrs(e);
   });
   var clientRows = Object.keys(byClient).map(function (k) { return { name: k, v: byClient[k] }; }).sort(function (a, b) { return b.v - a.v; });
   var maxClient = clientRows.reduce(function (a, x) { return Math.max(a, x.v); }, 1);
 
-  var plannedTotal = plannedIn.reduce(function (a, x) { return a + (Number(x.red) || 0) + (Number(x.yellow) || 0) + (Number(x.blue) || 0); }, 0);
+  var plannedTotal = plannedIn.reduce(function (a, x) { return a + workHrs(x); }, 0);
 
   /* §12.3 manager cockpit */
   var cockpit = null;
@@ -22956,7 +22897,7 @@ function DashboardTab(p) {
       var sow = startOfWeek(new Date()), days = [];
       for (var i = 0; i < 7; i++) { var d = new Date(sow); d.setDate(sow.getDate() + i); days.push(d2s(d)); }
       var pl = db.planned.filter(function (x) { return x.userId === u.id && days.indexOf(x.date) >= 0; })
-        .reduce(function (a, x) { return a + (Number(x.red) || 0) + (Number(x.yellow) || 0) + (Number(x.blue) || 0); }, 0);
+        .reduce(function (a, x) { return a + workHrs(x); }, 0);
       return pl > Number(u.weeklyHours || 42);
     });
     cockpit = h("div", { className: "cards" },
@@ -22969,7 +22910,7 @@ function DashboardTab(p) {
         h("div", { className: "s" }, overCap.slice(0, 2).map(function (u) { return u.fullName; }).join(", "))),
       (function () {
         var held = db.entries.filter(function (e) { return e.status === "pending" && canSeeEntry(db, user, e); });
-        var hrs = held.reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
+        var hrs = held.reduce(function (a, e) { return a + workHrs(e); }, 0);
         return h("div", { className: "stat", style: { borderColor: held.length ? C.amber : C.line } },
           h("div", { className: "k" }, "Hours in approval"), h("div", { className: "v", style: { color: held.length ? C.amber : C.ink } }, num(hrs)),
           h("div", { className: "s" }, tr("{n} entries waiting", { n: held.length })));
@@ -22982,9 +22923,7 @@ function DashboardTab(p) {
       meta: (RANGES.filter(function (r) { return r.key === range; })[0] || {}).label + " · " + il(bounds[0]) + " to " + il(bounds[1]) + "  ·  Exported " + ilLong(todayStr()) + " by " + user.fullName,
       columns: [{ key: "date", label: "Date", type: "date" }, { key: "employee", label: "Employee" },
         { key: "client", label: "Client" }, { key: "project", label: "Project" }, { key: "workOrder", label: "Work order", width: 18 },
-        { key: "task", label: "Taskana task" }, { key: "red", label: "Red h", type: "number", accent: "red", total: true },
-        { key: "yellow", label: "Yellow h", type: "number", accent: "yellow", total: true },
-        { key: "blue", label: "Blue h", type: "number", total: true },
+        { key: "task", label: "Taskana task" }, { key: "hours", label: "Hours", type: "number", total: true },
         { key: "description", label: "Description", width: 44 }],
       rows: entries.map(function (e) {
         return {
@@ -22992,7 +22931,7 @@ function DashboardTab(p) {
           client: e.clientId ? nameOf(db.clients, e.clientId) : e.client, project: e.projectId ? nameOf(db.projects, e.projectId) : e.project,
           workOrder: e.workOrderId ? nameOf(db.workOrders, e.workOrderId, "code") : "",
           task: e.task || "",
-          red: Number(e.red) || 0, yellow: Number(e.yellow) || 0, blue: Number(e.blue) || 0, description: e.description
+          hours: workHrs(e), description: e.description
         };
       })
     }], "idp-dashboard-all.xlsx");
@@ -23003,7 +22942,7 @@ function DashboardTab(p) {
   /* the person's dashboards */
   var saved = (db.dashboards || {})[user.id];
   var dfs = useState(function () { return dashDefault(user); }), fallback = dfs[0];
-  var boards = saved && saved.boards && saved.boards.length ? saved.boards : fallback;
+  var boards = saved && saved.boards && saved.boards.length ? saved.boards.map(dashUpgrade) : fallback;
   var activeId = saved && saved.active && boards.some(function (b) { return b.id === saved.active; }) ? saved.active : boards[0].id;
   var board = boards.filter(function (b) { return b.id === activeId; })[0];
   var eds = useState(false), editMode = eds[0], setEditMode = eds[1];
@@ -23076,12 +23015,6 @@ function DashboardTab(p) {
   function splitPanel() {
     return h("div", { className: "col", style: { gap: 10 } },
       h("div", null,
-        h("div", { className: "row cap", style: { justifyContent: "space-between" } }, h("span", null, blue ? "Red / Yellow / Blue split" : "Red / Yellow split"), h("span", { className: "mono" }, num(red), " / ", num(yellow), blue ? " / " + num(blue) : "")),
-        h("div", { className: "bar", style: { height: 16 } },
-          h("i", { style: { width: (total ? red / total * 100 : 0) + "%", background: C.red } }),
-          h("i", { style: { width: (total ? yellow / total * 100 : 0) + "%", background: C.yellow } }),
-          h("i", { style: { width: (total ? blue / total * 100 : 0) + "%", background: C.blue } }))),
-      h("div", null,
         h("div", { className: "row cap", style: { justifyContent: "space-between" } }, h("span", null, "Planned against actual"), h("span", { className: "mono" }, num(plannedTotal), " planned · ", num(total), " actual")),
         h("div", { className: "bar", style: { height: 16 } },
           h("i", { style: { width: (Math.max(plannedTotal, total) ? total / Math.max(plannedTotal, total) * 100 : 0) + "%", background: C.deep } })),
@@ -23107,16 +23040,15 @@ function DashboardTab(p) {
     var res = dashCompute(db, src, w), f = function (v) { return dashFmt(w.metric, v, pctMode, res.total); };
     if (!w.group || w.viz === "kpi") {
       return h("div", { className: "dkpi" },
-        h("div", { className: "v", style: { color: md.col === "red" ? C.red : md.col === "yellow" ? "#7A6200" : md.col === "blue" ? C.blue : null } }, dashFmt(w.metric, res.total, false)),
+        h("div", { className: "v" }, dashFmt(w.metric, res.total, false)),
         (w.title || "").trim() !== md.label ? h("div", { className: "s" }, md.label) : null);
     }
-    var stack = w.metric === "hours" && (w.viz === "columns") && DASH_TIME[w.group];
     var gl = (DASH_GROUPS.filter(function (g) { return g.k === w.group; })[0] || {}).label;
     if (w.viz === "bars") return h(DashBars, { rows: res.rows, fmt: f, color: w.color });
-    if (w.viz === "columns") return h(DashColumns, { rows: res.rows, fmt: f, color: w.color, stack: stack, title: w.title });
+    if (w.viz === "columns") return h(DashColumns, { rows: res.rows, fmt: f, color: w.color, title: w.title });
     if (w.viz === "line" || w.viz === "area") return h(DashLine, { rows: res.rows, fmt: f, color: w.color, area: w.viz === "area", title: w.title });
     if (w.viz === "donut") return h(DashDonut, { rows: res.rows, fmt: function (v) { return dashFmt(w.metric, v, false); }, title: w.title });
-    return h(DashTable, { rows: res.rows, fmt: f, metric: w.metric, groupLabel: gl, metricLabel: md.label });
+    return h(DashTable, { rows: res.rows, fmt: f, groupLabel: gl, metricLabel: md.label });
   }
 
   return h("div", { className: "page" },
@@ -24131,15 +24063,14 @@ function applyNewPeople(d, list, projectId, workOrderId, actor) {
 
 /* ---------- Management → Link hours ----------
    A project is funded by its work orders; the budget lives on a work order.
-   People may report Yellow and Blue hours on a project without naming a work
-   order. A Project Manager (their own projects), Operations or the CEO then
+   People may report hours on a project without naming a work order. A Project Manager (their own projects), Operations or the CEO then
    links those hours to the work order that funds them, and only then do the
    hours count against that work order's budget. */
 function unlinkedEntries(db, user) {
   var scope = scopeOf(user.role, "createWorkOrders");
   var pids = scope === "P" ? ownedProjectIds(db, user) : null;
   return db.entries.filter(function (e) {
-    return e.type === "Work" && e.projectId && !e.workOrderId && !e.workOrder && allowanceHrs(e) > 0
+    return e.type === "Work" && e.projectId && !e.workOrderId && !e.workOrder && allowanceHrs(e) > 0 && !isInternalClient(db, e.clientId)
       && (e.status === "registered" || e.status === "pending") && (!pids || pids.indexOf(e.projectId) >= 0);
   });
 }
@@ -24210,7 +24141,7 @@ function LinkHoursPanel(p) {
             h("td", null, e.description || ""));
         }))),
       h("div", { className: "cap", style: { marginTop: 6 } }, tr("{n} entries · {h} h not linked to a work order", { n: rows.length, h: num(totalHrs) })))
-      : h("div", { className: "empty" }, "Every Yellow and Blue hour in your projects is linked to a work order."));
+      : h("div", { className: "empty" }, "Every client hour in your projects is linked to a work order."));
 }
 
 function MgmtPanel(p) {
@@ -24496,7 +24427,7 @@ function AdminModal(p) {
               style: { margin: 0, padding: "10px 12px", background: "var(--surface)", border: "1px solid " + C.line, borderRadius: 10, fontSize: 12, lineHeight: 1.5, overflowX: "auto" }
             }, '{\n  "app":      "idp-workdesk",\n  "version":  7,\n  "exported": "2026-09-05T08:14:00.000Z",\n  "data": { "entries": […], "projects": […], … }\n}'),
             h("p", { style: { margin: 0, fontSize: 13, maxWidth: "72ch" } },
-              "Every entry must carry ", h("span", { className: "mono" }, "id, date, type, start, end, client, project, red, yellow, blue, day, assignee, description, notes"),
+              "Every entry must carry ", h("span", { className: "mono" }, "id, date, type, start, end, client, project, hours, day, assignee, description, notes"),
               " — and, from V7, ", h("span", { className: "mono" }, "workOrder, task, status, statusReason, approvedBy, approvedAt"), ". ", h("span", { className: "mono" }, "task"), " is the Taskana task the time went to (optional).")),
           h("div", { className: "grid2" },
             h("div", { className: "panel pad col", style: { gap: 8 } },
@@ -24639,7 +24570,7 @@ function newTimer() {
 /* the report a stopped timer leaves: its date and times; the work is filled in by the person */
 function timerForm(user, timer) {
   var end = round5(new Date());
-  var form = Object.assign(blankEntry(user.id), { date: timer.date, start: timer.start, end: end, hourType: "yellow", description: "" });
+  var form = Object.assign(blankEntry(user.id), { date: timer.date, start: timer.start, end: end, description: "" });
   if (derivedHours(timer.start, end) <= 0) {
     toast("Less than half an hour on the clock — set the times by hand.", "");
     form.end = m2t((t2m(timer.start) + 30) % 1440);
@@ -24810,8 +24741,6 @@ function MobileEntrySheet(p) {
       var pr = byId(db.projects, v); if (pr) n.clientId = pr.clientId;
     }
     if (k === "workOrderId") n.taskId = "";
-    if (k === "type" && v !== "Work") n.hourType = "yellow";
-    if (n.hourType === "blue" && !can(user, "reportBlueTime")) n.hourType = "yellow";
     if ((k === "date" || k === "type") && (!n.dateTo || n.dateTo < n.date)) n.dateTo = n.date;
     if (k === "date" || k === "dateTo") { var ce = Object.assign({}, errs); delete ce.date; delete ce.dateTo; errs = ce; }
     set(n);
@@ -24858,21 +24787,9 @@ function MobileEntrySheet(p) {
             h("span", { className: "cap" }, "Hours"),
             h(Chip, { k: "gr" }, num(hrs), " h"),
             h("span", { className: "cap" }, "rounded to the nearest half hour"))),
-    day ? null : h("div", { className: "fld" },
-      h("label", null, "Hour type"),
-      h("div", { className: "seg", role: "radiogroup", "aria-label": "Hour type", style: { height: 46, width: "100%" } },
-        h("button", { type: "button", role: "radio", "aria-checked": f.hourType === "red" ? "true" : "false", style: { flex: 1, justifyContent: "center" },
-          className: f.hourType === "red" ? "on r" : "", onClick: function () { up("hourType", "red"); } },
-          h("span", { className: "dot", style: { background: f.hourType === "red" ? "#fff" : C.red } }), "Red"),
-        h("button", { type: "button", role: "radio", "aria-checked": f.hourType === "yellow" ? "true" : "false", style: { flex: 1, justifyContent: "center" },
-          className: f.hourType === "yellow" ? "on y" : "", onClick: function () { up("hourType", "yellow"); } },
-          h("span", { className: "dot", style: { background: f.hourType === "yellow" ? "#3A3000" : C.yellow } }), "Yellow"),
-        can(user, "reportBlueTime") ? h("button", { type: "button", role: "radio", "aria-checked": f.hourType === "blue" ? "true" : "false", style: { flex: 1, justifyContent: "center" },
-          className: f.hourType === "blue" ? "on b" : "", onClick: function () { up("hourType", "blue"); } },
-          h("span", { className: "dot", style: { background: f.hourType === "blue" ? "#fff" : C.blue } }), "Blue") : null)),
     day ? null : h(WorkFromPicker, { value: f.workFrom, err: errs.workFrom, idPrefix: "mwf-", style: { height: 46, width: "100%" }, onChange: function (v) { up("workFrom", v); } }),
-    day ? null : h(Sel, { label: "Client", req: f.hourType !== "red", err: errs.client, value: f.clientId, placeholder: "Select…", options: opts.clients, onChange: function (e) { up("clientId", e.target.value); } }),
-    day ? null : h(Sel, { label: "Project", req: f.hourType !== "red", err: errs.project, value: f.projectId, placeholder: "Select…", options: opts.projects, onChange: function (e) { up("projectId", e.target.value); } }),
+    day ? null : h(Sel, { label: "Client", req: true, err: errs.client, value: f.clientId, placeholder: "Select…", options: opts.clients, onChange: function (e) { up("clientId", e.target.value); } }),
+    day ? null : h(Sel, { label: "Project", req: true, err: errs.project, value: f.projectId, placeholder: "Select…", options: opts.projects, onChange: function (e) { up("projectId", e.target.value); } }),
     day ? null : h(Sel, { label: "Work order", err: errs.workOrder, value: f.workOrderId, placeholder: opts.workOrders.length ? "— not linked yet —" : "— none on this project —", options: opts.workOrders, disabled: !f.projectId, onChange: function (e) { up("workOrderId", e.target.value); } }),
     day ? null : h(Sel, { label: "Taskana task (optional)", value: f.taskId, placeholder: opts.tasks.length ? "— none —" : "— no open Taskana task —", options: opts.tasks, onChange: function (e) { up("taskId", e.target.value); } }),
     h(Inp, { label: "Description", req: true, err: errs.description, value: f.description, placeholder: f.type === "Work" ? "What did you work on?" : "Optional note", onChange: function (e) { up("description", e.target.value); } }),
@@ -24925,9 +24842,9 @@ function MobileTime(p) {
   var mDate = s2d(f.month + "-01");
   var today = db.entries.filter(function (e) { return e.assignee === user.id && e.date === todayStr(); });
   var tot = mine.filter(function (e) { return e.status === "registered" || e.status === "locked"; })
-    .reduce(function (a, e) { a.r += Number(e.red) || 0; a.y += Number(e.yellow) || 0; a.b += Number(e.blue) || 0; return a; }, { r: 0, y: 0, b: 0 });
+    .reduce(function (a, e) { return a + workHrs(e); }, 0);
   var todayTot = today.filter(function (e) { return e.status !== "cancelled"; })
-    .reduce(function (a, e) { return a + (Number(e.red) || 0) + (Number(e.yellow) || 0) + (Number(e.blue) || 0); }, 0);
+    .reduce(function (a, e) { return a + workHrs(e); }, 0);
   var projOpts = [];
   monthEntries.forEach(function (e) { if (e.projectId && !projOpts.some(function (o) { return o.value === e.projectId; })) projOpts.push({ value: e.projectId, label: nameOf(db.projects, e.projectId) }); });
 
@@ -24957,10 +24874,7 @@ function MobileTime(p) {
       h("button", { type: "button", className: "chipbtn" + (nFilters || (who !== "me" && who !== "all") ? " on" : ""), id: "m-filter", onClick: function () { setFiltersOpen(true); } }, h(Icon, { n: "sliders", size: 14 }), nFilters ? tr("Filter & sort ({n})", { n: nFilters }) : "Filter & sort")),
     h("div", { className: "mrow", style: { justifyContent: "space-between" } },
       h("span", null, tr("{n} entries", { n: mine.length })),
-      h("div", { className: "row", style: { gap: 5 } },
-        h(Chip, { k: "red" }, num(tot.r), " R"),
-        h(Chip, { k: "yel" }, num(tot.y), " Y"),
-        tot.b ? h(Chip, { k: "blue" }, num(tot.b), " B") : null)),
+      h(Chip, { k: "gr" }, num(tot), " h")),
 
     mine.length === 0 ? h("div", { className: "mcard" }, h("span", { className: "cap" }, nFilters ? "No entries match these filters." : "Nothing reported this month yet.")) : null,
     mine.map(function (e) {
@@ -25066,8 +24980,7 @@ function MobilePlanner(p) {
   var ms = useState(null), modal = ms[0], setModal = ms[1];
   var cs = useState(null), copying = cs[0], setCopying = cs[1];
 
-  var hrsOf = function (x) { return (Number(x.red) || 0) + (Number(x.yellow) || 0) + (Number(x.blue) || 0); };
-  var sum = function (list) { return list.reduce(function (a, x) { return a + hrsOf(x); }, 0); };
+  var sum = function (list) { return list.reduce(function (a, x) { return a + workHrs(x); }, 0); };
   var mine = db.planned.filter(function (x) { return x.userId === user.id; });
   var myActs = db.entries.filter(function (e) { return e.assignee === user.id && e.status !== "cancelled"; });
 
@@ -25079,7 +24992,7 @@ function MobilePlanner(p) {
   var planned = sum(plans), actual = sum(actuals);
   var cap = Number(user.weeklyHours || db.settings.weeklyHours || 42);
 
-  function newPlan(ds) { setModal({ id: null, userId: user.id, date: ds, start: "09:00", end: "18:00", hourType: "yellow", clientId: "", projectId: "", workOrderId: "", taskId: "", description: "" }); }
+  function newPlan(ds) { setModal({ id: null, userId: user.id, date: ds, start: "09:00", end: "18:00", clientId: "", projectId: "", workOrderId: "", taskId: "", description: "" }); }
   /* copy one planned block to other dates; a date that already holds the same block is skipped */
   function copyPlan(x, dates) {
     var made = [];
@@ -25107,11 +25020,11 @@ function MobilePlanner(p) {
     return h(SwipeCard, { key: x.id, actions: [
         { k: "copy", icon: "copy", label: "Copy", fn: function () { setCopying(x); } },
         { k: "del", icon: "trash", label: "Delete", kind: "d", fn: function () { deletePlan(x); } }] },
-      h("div", { className: "mcard", "data-plan": x.id, style: { borderLeft: "3px solid " + (Number(x.red) ? C.red : Number(x.blue) ? C.blue : C.teal) },
-        onClick: function () { setModal(Object.assign({}, x, { hourType: Number(x.red) ? "red" : Number(x.blue) ? "blue" : "yellow" })); } },
+      h("div", { className: "mcard", "data-plan": x.id, style: { borderLeft: "3px solid " + C.teal },
+        onClick: function () { setModal(Object.assign({}, x)); } },
         h("div", { className: "mhead" },
           h("div", { className: "mt" }, x.description || "Planned block"),
-          h("span", { className: "tnum" }, num(hrsOf(x)), " h")),
+          h("span", { className: "tnum" }, num(workHrs(x)), " h")),
         h("div", { className: "mrow" },
           h("span", { className: "tnum" }, x.start, "–", x.end),
           x.projectId ? h("span", null, nameOf(db.projects, x.projectId)) : null,
@@ -25543,10 +25456,10 @@ function MyWork(p) {
   var mine = db.assignments.filter(function (a) { return a.userId === user.id; });
   if (!mine.length && p.screen) return h(React.Fragment, null, h("div", { className: "mh1" }, "My assignments and allowances"),
     h("div", { className: "mcard" }, h("div", { className: "empty" }, "You hold no project or work-order assignments yet."),
-      h("div", { className: "cap", style: { textAlign: "center" } }, "Yellow time on an unassigned project is accepted, but routed to approval. A manager grants assignments under Management \u2192 Assignments & allowances.")));
+      h("div", { className: "cap", style: { textAlign: "center" } }, "Time on an unassigned project is accepted, but routed to approval. A manager grants assignments under Management \u2192 Assignments & allowances.")));
   if (!mine.length) return h(p.mobile ? Sheet : Modal, { title: "My assignments and allowances", size: "md", onClose: p.onClose },
     h("div", { className: "empty" }, "You hold no project or work-order assignments yet."),
-    h("div", { className: "cap", style: { textAlign: "center" } }, "Yellow time on an unassigned project is accepted, but routed to approval. A manager grants assignments under Management \u2192 Assignments & allowances."));
+    h("div", { className: "cap", style: { textAlign: "center" } }, "Time on an unassigned project is accepted, but routed to approval. A manager grants assignments under Management \u2192 Assignments & allowances."));
   var requestModal = req ? h(RequestHoursModal, {
     db: db, user: user, assignment: req, onClose: function () { setReq(null); },
     onSubmit: function (hours, justification) {
